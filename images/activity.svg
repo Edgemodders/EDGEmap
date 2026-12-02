@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+  <!-- HUD brackets, as the other EDGE tools' icons, around a folded map with a road across it:
+       the EDGEmap activity bar icon. The map is drawn at 1.5 so its parts stay open at 24 px.
+       Monochrome, uses currentColor. -->
+  <path d="M3 8V3h5"/>
+  <path d="M21 16v5h-5"/>
+  <g stroke-width="1.5">
+    <path d="M6.5 8.5l3.5-1.5 4 1.5 3.5-1.5v8.5l-3.5 1.5-4-1.5-3.5 1.5z"/>
+    <path d="M10 7v8.5"/>
+    <path d="M14 8.5V17"/>
+  </g>
+</svg>
