@@ -1,0 +1,10 @@
+{
+  "id": "edgemap",
+  "name": "EDGEmap for REDnode",
+  "version": "0.0.1",
+  "unreleased": true,
+  "rednode": ">=0.85.0",
+  "summary": "EDGEmap's in-game half: the app that goes with the VS Code extension. Planned: no app yet.",
+  "guide": "https://edgemodders.github.io/EDGEmap/",
+  "apps": []
+}

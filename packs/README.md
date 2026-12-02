@@ -19,6 +19,6 @@ On Nexus a pack is named "<Name> for REDnode" (the owner's rule).
 
 | Pack | State |
 |---|---|
-| [`map-maker`](map-maker) | Planned. No app yet |
+| [`edgemap`](edgemap) | **EDGEmap for REDnode**, the in-game half of EDGEmap itself (the VS Code extension is the other half; one product, one name). Planned. No app yet |
 
 The pack zip script and the release workflow's pack steps are not here yet: they come with the first pack that has an app (copied from REDnode's `tools/release/pack-zip.mjs`).

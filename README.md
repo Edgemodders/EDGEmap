@@ -12,9 +12,12 @@
 
 Map making tools and a map framework for Cyberpunk 2077: a new city on the game's map screen, and the same city as a place V can walk.
 
-- **A map framework** for [REDnode](https://github.com/Edgemodders/REDnode): loading and showing maps, reading and placing map markers, districts. Modders build their own tools on it.
-- **App packs** built on the framework, each released on its own. **Map Maker** is the first.
+EDGEmap is one product in two halves:
+
 - **A VS Code extension**: lay roads and place buildings on a full-scale map, bake it into a mod, deploy it.
+- **An in-game app** for [REDnode](https://github.com/Edgemodders/REDnode), released as the app pack **EDGEmap for REDnode**.
+
+Under both is **a map framework** for REDnode: loading and showing maps, reading and placing map markers, districts. Modders build their own tools on it, and more app packs can follow.
 
 **[Docs](https://edgemodders.github.io/EDGEmap/)** &middot; [Design](docs/design.md) &middot; [Changelog](CHANGELOG.md) &middot; [Tests](docs/testing.md)
 
@@ -27,7 +30,7 @@ Map making tools and a map framework for Cyberpunk 2077: a new city on the game'
 |---|---|
 | `src/` | The VS Code extension (`edgemodders.edgemap`). At M0: the side bar view and a link to the docs |
 | `framework/` | The map framework for REDnode. Not built yet |
-| `packs/` | App packs built on the framework, each with its own version, changelog and Nexus page. `map-maker` is planned |
+| `packs/` | App packs built on the framework, each with its own version, changelog and Nexus page. `edgemap`, the in-game half, is planned |
 | `test/` | Unit tests, `npm test` |
 | `docs/` | The docs site, published at https://edgemodders.github.io/EDGEmap/ |
 | `nexus/` | The extension's Nexus Mods page source and upload settings (no page yet) |

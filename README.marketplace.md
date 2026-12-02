@@ -6,7 +6,7 @@ What it is heading for:
 
 - **A full-scale map you edit.** Roads laid as lines with a road type from the game's own; buildings placed; districts and map markers.
 - **A bake.** The map becomes a mod: the city on the game's map screen, and the same city as a place to play.
-- **A framework and app packs for REDnode**, so other tools can read and show maps and markers in the game. Map Maker is the first.
+- **An in-game half.** EDGEmap is also an app for REDnode, on a map framework other tools can use to read and show maps and markers in the game.
 
 Docs and the plan: https://edgemodders.github.io/EDGEmap/ · Source and issues: https://github.com/Edgemodders/EDGEmap
 

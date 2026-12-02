@@ -17,11 +17,12 @@ Making new maps for Cyberpunk 2077: a city shown on the game's map screen, and t
 | Part | Where | What |
 |---|---|---|
 | The map framework | `framework/` | The layer under every map tool: loading and showing maps, reading and placing map markers, districts, the map package. Modders build REDnode tools on top of it |
-| App packs | `packs/` | REDnode apps built on the framework, each released on its own. **Map Maker** is the first |
-| The VS Code extension | `src/` | EDGEmap itself: most of the map editing, such as laying roads onto the full-scale map, and the bake into a mod |
+| The VS Code extension | `src/` | One half of EDGEmap: most of the map editing, such as laying roads onto the full-scale map, and the bake into a mod |
+| The in-game app | `packs/edgemap` | The other half of EDGEmap, a REDnode app pack with the same name (the owner, 2026-12-02: the extension and the in-game app are two halves of the same product) |
+| Other app packs | `packs/` | More REDnode apps built on the framework, each released on its own. None yet |
 | REDnode | Its own repo | What must run in the game's runtime: the plugin, the overlay, the world and map calls the framework stands on |
 
-Not decided: where the framework runs (inside REDnode, as a REDnode package with a service, or both), and what the extension does against what Map Maker does in the game.
+Not decided: where the framework runs (inside REDnode, as a REDnode package with a service, or both), and what the extension does against what the in-game app does.
 
 ## Two layers: the map and the playable city
 
@@ -69,5 +70,5 @@ They move here once the map package's shape is settled.
 ## Next
 
 1. The road test in the game.
-2. The map package: what a map is made of on disk (layers, ids, roads, districts, pins), since the extension, the framework and Map Maker all read and write it.
+2. The map package: what a map is made of on disk (layers, ids, roads, districts, pins), since the extension, the framework and the in-game app all read and write it.
 3. The phases to the first milestone.
