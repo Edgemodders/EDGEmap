@@ -18,7 +18,7 @@ Making new maps for Cyberpunk 2077: a city shown on the game's map screen, and t
 |---|---|---|
 | The map framework | `framework/` | The layer under every map tool: loading and showing maps, reading and placing map markers, districts, the map package. Modders build REDnode tools on top of it |
 | The VS Code extension | `src/` | One half of EDGEmap: most of the map editing, such as laying roads onto the full-scale map, and the bake into a mod |
-| The in-game app | `packs/edgemap` | The other half of EDGEmap, a REDnode app pack with the same name (the owner, 2026-12-02: the extension and the in-game app are two halves of the same product) |
+| The in-game app | `packs/edgemap` | The other half of EDGEmap, a REDnode app pack with the same name (the owner, 2026-12-02: the extension and the in-game app are two halves of the same product). It brings elements of the editor into the game for viewing and further editing, such as viewing the map and dropping markers of various types on it. Not defined further yet: the details come when it is built |
 | Other app packs | `packs/` | More REDnode apps built on the framework, each released on its own. None yet |
 | REDnode | Its own repo | What must run in the game's runtime: the plugin, the overlay, the world and map calls the framework stands on |
 
