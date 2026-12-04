@@ -67,8 +67,60 @@ So an author's road is a line and a template name; the tool works out the pieces
 
 They move here once the map package's shape is settled.
 
+## Phase 1: the map editor (the owner, 2026-12-04)
+
+The first release of the tool, asked for by the owner on 2026-12-04. It is separate from the walkable-city work (roads, ground, buildings), which goes on as spikes in REDnode's repo.
+
+**What the owner asked for:** a full extension with its own activity bar icon, not a REDcode command. Opening EDGEmap opens the map editor on an empty plane the size of the game's map. A model (GLB) loads off disk as the map, drawn in the game map's tint. Markers are added by kind with a click on the map, edited in a property sheet, removed, and filtered by kind with checkboxes as the game's map does. Districts are outlined from above with a coloured line, named, and given an icon; each has a list of gangs or factions, each with an icon. **Add to Project** bundles the map into the project; once deployed, the map's name shows under the hub's **Maps** button and opens with its markers.
+
+### Decisions
+
+| Point | Decision | Why |
+|---|---|---|
+| Where a map lives | One file, `<name>.edgemap.json` (format 1), with paths to its models and icons | Plain text in the project: it diffs, and the bake and the in-game app read the same file |
+| The editor | A VS Code custom editor over that file | Undo, redo, save and the unsaved mark are VS Code's own |
+| Lists and the property sheet | In the side bar, as the other EDGE tools do: Maps, Markers, Districts, Gangs and Properties | The owner's preference; the editor keeps the whole window for the map |
+| The filter | A checkbox on each marker group in the Markers view | The game's own map filter is a list of checkboxes by group |
+| Marker kinds | The game's own (its marker variant names), in the game's filter groups | The bake writes real map pins, as the Hong Kong spike did |
+| Marker icons in the editor | EDGEmap's own drawings | The game's icons are game files, which the repo never holds. Reading them from the modder's game through REDbridge is a later step |
+| Gangs | Kept once on the map; each district lists the ones that operate in it | One gang can run several districts, with one name and one icon |
+| Coordinates | The game's: x east, y north, z up, metres | The same numbers the bake writes |
+| The game look | The building, road and path colours are those of the game's map materials; terrain, water and lighting are matched by eye | The game's terrain and water colours sit inside shaders |
+
+### The map file
+
+| Field | Holds |
+|---|---|
+| `id`, `name` | The id names the mod's files; the name is what the game's Maps list shows |
+| `bounds` | The ground the map covers; a new map takes the game map's (x -5,500 to 6,050, y -7,300 to 5,000) |
+| `models` | GLB files: `file`, `kind` (`auto`, `buildings`, `roads`, `paths`, `terrain`, `water`), `position`, `rotation`, `scale` |
+| `markers` | `id`, `type`, `name`, `description`, `position` |
+| `districts` | `id`, `name`, `color`, `icon`, `outline` (points seen from above), `gangs` (ids) |
+| `gangs` | `id`, `name`, `icon` |
+
+### Phases
+
+| Phase | What | State |
+|---|---|---|
+| E1 Editor | The extension, the editor on the empty plane, loading GLB models in the game look, markers (add, edit, move, remove, filter), the side bar's views and Properties | Built in EDGEmap 0.1.0, hand test waiting |
+| E2 Districts and gangs | Drawing and reshaping outlines, name, colour, icon, the gangs of each | Built in EDGEmap 0.1.0, same hand test |
+| E3 Add to Project | The bake: the models into game meshes with the map materials, the map entity, a copy of the map screen, the menu entry, the script for pins, districts and gangs, the camera settings, the icon atlas; all through REDbridge, into a WolvenKit project | Planned. Every step was done by hand for Hong Kong (REDnode's docs/maps.md); the work is turning those scripts into one command |
+| E4 Maps list | The hub's **Maps** button listing every installed map (the framework's first piece, shared by all maps) | Planned, with E3 |
+| E5 First release | Docs, pictures, the Nexus page, the release | Planned |
+
+### Open for E3 and E4
+
+| Question | Note |
+|---|---|
+| Several maps installed together | The Hong Kong spike replaces the game's `menu.inkmenu` to add its screen. Two map mods would both replace it. A shared framework mod that owns the menu entries is the likely answer; unverified |
+| Who owns the Maps button | The Maps test mod (a sibling session's) adds it today. It should move into the framework |
+| A district's hover and outline in the game | The spike borrows one of Night City's districts per new district, so at most as many as Night City has main districts |
+| Gangs on the game's district panel | Not built in the spike; the game's own gang rows are filled by script |
+| Where the map sits in the world | The spike put Hong Kong at an offset. The editor works in the map's own coordinates; the offset is a bake setting |
+| Model licences | The Hong Kong scene is real map data, not for release as it is |
+
 ## Next
 
-1. The road test in the game.
-2. The map package: what a map is made of on disk (layers, ids, roads, districts, pins), since the extension, the framework and the in-game app all read and write it.
-3. The phases to the first milestone.
+1. The owner's hand test of E1 and E2 (docs/testing.md).
+2. E3 Add to Project, then E4.
+3. Apart from this phase: the walkable city (roads, a street-level ground, buildings), still as spikes in REDnode's repo.

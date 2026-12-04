@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://edgemodders.github.io/EDGEmap/"><img src="docs/assets/brand/badges/docs.svg" alt="docs: read the docs"></a>
-  <img src="docs/assets/brand/badges/status.svg" alt="status: M0 repo set up">
+  <img src="docs/assets/brand/badges/status.svg" alt="status: E1 editor built">
   <img src="docs/assets/brand/badges/game.svg" alt="game: Cyberpunk 2077">
   <img src="docs/assets/brand/badges/vscode.svg" alt="runs in: VS Code + REDnode">
   <a href="LICENSE"><img src="docs/assets/brand/badges/license.svg" alt="license: MIT"></a>
@@ -22,7 +22,7 @@ Under both is **a map framework** for REDnode: loading and showing maps, reading
 **[Docs](https://edgemodders.github.io/EDGEmap/)** &middot; [Design](docs/design.md) &middot; [Changelog](CHANGELOG.md) &middot; [Tests](docs/testing.md)
 
 > [!NOTE]
-> **Status: M0, the repo set up on 2026-12-02. Nothing is released and there is nothing to install yet.** The direction is in [docs/design.md](docs/design.md): the map stays a low-poly model for the map screen, and the playable city starts as its copy and is replaced piece by piece; roads come first. The spikes behind it (a Hong Kong map on the game's map screen with districts and pins, a place for it 12 km west of Night City, a way in, and the game's bended roads) run in REDnode's repo for now: [docs/maps.md](https://github.com/Edgemodders/REDnode/blob/main/docs/maps.md).
+> **Status: the map editor is built (EDGEmap 0.1.0, 2026-12-04) and waits for its hand test. Nothing is released and there is nothing to install yet.** The editor opens a map on an empty plane the size of the game's map, loads GLB models in the game map's look, and edits markers, districts and their gangs; baking a map into a project (Add to Project) comes next. The plan is in [docs/design.md](docs/design.md), "Phase 1: the map editor". The walkable city is a separate line of work, whose direction is in [docs/design.md](docs/design.md): the map stays a low-poly model for the map screen, and the playable city starts as its copy and is replaced piece by piece; roads come first. The spikes behind it (a Hong Kong map on the game's map screen with districts and pins, a place for it 12 km west of Night City, a way in, and the game's bended roads) run in REDnode's repo for now: [docs/maps.md](https://github.com/Edgemodders/REDnode/blob/main/docs/maps.md).
 
 ## Repo layout
 

@@ -31,6 +31,17 @@ const testBuild = {
   logLevel: "warning",
 };
 
+// The pages the extension shows in webviews: the map editor (with three.js) and the Properties
+// form. One self-contained script each, run in the browser.
+const pages = {
+  ...common,
+  platform: "browser",
+  format: "iife",
+  target: "es2022",
+  entryPoints: { map: "src/webview/map.ts", props: "src/webview/props.ts" },
+  outdir: "dist/webview",
+};
+
 if (tests) await esbuild.build(testBuild);
-else if (watch) await (await esbuild.context(extension)).watch();
-else await esbuild.build(extension);
+else if (watch) await Promise.all([extension, pages].map(async (b) => (await esbuild.context(b)).watch()));
+else await Promise.all([esbuild.build(extension), esbuild.build(pages)]);

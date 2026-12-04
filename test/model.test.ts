@@ -1,0 +1,112 @@
+import { test } from "node:test";
+import * as assert from "node:assert/strict";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import {
+  GAME_MAP_BOUNDS, addDistrict, addGang, addMarker, addModel, districtAt, freeId, newMap, parseMap, patchItem, removeItem, serialize,
+  setGangInDistrict, slug,
+} from "../src/model";
+import { MARKER_GROUPS, MARKER_TYPES, groupOfType, markerType } from "../src/markerTypes";
+
+const root = path.resolve(__dirname, "..");
+
+test("a new map is the size of the game's map and reads back as written", () => {
+  const map = newMap("Hong Kong");
+  assert.equal(map.id, "hong_kong");
+  assert.deepEqual(map.bounds, GAME_MAP_BOUNDS);
+  assert.deepEqual(parseMap(serialize(map)).map, map);
+});
+
+test("empty text is a new map, so an untitled editor opens on the empty plane", () => {
+  const { map, error } = parseMap("  \n");
+  assert.equal(error, undefined);
+  assert.equal(map?.markers.length, 0);
+  assert.deepEqual(map?.bounds, GAME_MAP_BOUNDS);
+});
+
+test("a faulty file says what is wrong", () => {
+  assert.match(parseMap("{").error ?? "", /Not JSON/);
+  assert.match(parseMap('{"format":2}').error ?? "", /format 2/);
+  assert.match(parseMap('{"format":1,"markers":[{"id":"a","type":"X","position":[1,2]}]}').error ?? "", /markers\[0\]\.position must be 3 numbers/);
+  assert.match(parseMap('{"format":1,"markers":[{"id":"a","type":"X","position":[1,2,3]},{"id":"a","type":"X","position":[1,2,3]}]}').error ?? "", /used twice/);
+  assert.match(parseMap('{"format":1,"districts":[{"id":"d","gangs":["nobody"]}]}').error ?? "", /names a gang "nobody"/);
+  assert.match(parseMap('{"format":1,"bounds":{"min":[0,0],"max":[0,5]}}').error ?? "", /bounds\.max must be past/);
+  assert.match(parseMap('{"format":1,"districts":[{"id":"d","color":"red"}]}').error ?? "", /colour like/);
+});
+
+test("ids: a slug, and the next free one", () => {
+  assert.equal(slug("Tsim Sha Tsui!"), "tsim_sha_tsui");
+  assert.equal(slug("***"), "map");
+  assert.equal(freeId(["a", "a_2"], "a"), "a_3");
+  assert.equal(freeId([], "a"), "a");
+});
+
+test("markers: add, change, remove; an id never changes", () => {
+  let map = newMap();
+  const a = addMarker(map, "FastTravelVariant", [853.123456, -150, 10], "Star Ferry Pier");
+  map = a.map;
+  assert.deepEqual(map.markers[0], { id: "m1", type: "FastTravelVariant", name: "Star Ferry Pier", description: "", position: [853.12, -150, 10] });
+  map = addMarker(map, "DefaultQuestVariant", [0, 0, 0], "Job").map;
+  map = patchItem(map, { kind: "marker", id: "m1" }, { name: "Pier", id: "other" });
+  assert.equal(map.markers[0].name, "Pier");
+  assert.equal(map.markers[0].id, "m1");
+  map = removeItem(map, { kind: "marker", id: "m1" });
+  assert.deepEqual(map.markers.map((m) => m.id), ["m2"]);
+  // A new marker never takes an id still in use.
+  assert.equal(addMarker(map, "FastTravelVariant", [0, 0, 0], "x").id, "m2_2");
+});
+
+test("districts and gangs: a removed gang leaves every district", () => {
+  let map = newMap();
+  const d = addDistrict(map, [[0, 0], [100, 0], [100, 100], [0, 100]], "Central");
+  map = d.map;
+  const g = addGang(map, "14K");
+  map = setGangInDistrict(g.map, d.id, g.id, true);
+  assert.deepEqual(map.districts[0].gangs, ["14k"]);
+  assert.equal(setGangInDistrict(map, d.id, "nobody", true), map);
+  assert.equal(districtAt(map, 50, 50)?.id, "central");
+  assert.equal(districtAt(map, 150, 50), undefined);
+  map = removeItem(map, { kind: "gang", id: g.id });
+  assert.deepEqual(map.districts[0].gangs, []);
+  assert.equal(parseMap(serialize(map)).error, undefined);
+});
+
+test("the map's own fields: its id is kept a slug, bounds change one corner at a time", () => {
+  let map = newMap("Hong Kong");
+  map = patchItem(map, { kind: "map", id: "" }, { id: "Hong Kong 2", "bounds.min": [-100, -200] });
+  assert.equal(map.id, "hong_kong_2");
+  assert.deepEqual(map.bounds, { min: [-100, -200], max: GAME_MAP_BOUNDS.max });
+  // The lists are not a field to patch.
+  assert.equal(patchItem(map, { kind: "map", id: "" }, { markers: "x" }).markers.length, 0);
+});
+
+test("models: named after their file", () => {
+  let map = newMap();
+  map = addModel(map, "models/HK Roads.glb").map;
+  map = addModel(map, "C:\\other\\hk roads.glb").map;
+  assert.deepEqual(map.models.map((m) => m.id), ["hk_roads", "hk_roads_2"]);
+  assert.equal(map.models[0].kind, "auto");
+});
+
+test("every marker type is in a group, with a glyph, and no id twice", () => {
+  const groups = new Set(MARKER_GROUPS.map((g) => g.id));
+  const ids = new Set<string>();
+  for (const t of MARKER_TYPES) {
+    assert.ok(groups.has(t.group), `${t.id}: group ${t.group}`);
+    assert.match(t.glyph, /^M/);
+    assert.ok(!ids.has(t.id), `${t.id} twice`);
+    ids.add(t.id);
+  }
+  assert.equal(markerType("NoSuchVariant").group, "places");
+  assert.equal(groupOfType("FastTravelVariant").id, "travel");
+});
+
+test("the manifest names every command the code registers, and the views it fills", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  const source = fs.readFileSync(path.join(root, "src", "extension.ts"), "utf8");
+  const registered = [...source.matchAll(/register\("(edgemap\.[A-Za-z]+)"/g)].map((m) => m[1]).sort();
+  const declared = pkg.contributes.commands.map((c: { command: string }) => c.command).sort();
+  assert.deepEqual(registered, declared);
+  for (const v of pkg.contributes.views.edgemap) assert.ok(source.includes(`"${v.id}"`), v.id);
+  assert.equal(pkg.contributes.customEditors[0].viewType, "edgemap.editor");
+});

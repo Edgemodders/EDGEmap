@@ -2,7 +2,7 @@
   "name": "edgemap",
   "displayName": "EDGEmap",
   "description": "Map making for Cyberpunk 2077: lay roads and place buildings on a city map, bake it, and deploy it as a map and a place to play. In early development.",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -48,33 +48,306 @@
         }
       ]
     },
+    "customEditors": [
+      {
+        "viewType": "edgemap.editor",
+        "displayName": "EDGEmap Map Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.edgemap.json"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
     "views": {
       "edgemap": [
         {
           "id": "edgemap.maps",
           "name": "Maps"
+        },
+        {
+          "id": "edgemap.markers",
+          "name": "Markers"
+        },
+        {
+          "id": "edgemap.districts",
+          "name": "Districts"
+        },
+        {
+          "id": "edgemap.gangs",
+          "name": "Gangs",
+          "visibility": "collapsed"
+        },
+        {
+          "id": "edgemap.properties",
+          "name": "Properties",
+          "type": "webview"
         }
       ]
     },
     "viewsWelcome": [
       {
         "view": "edgemap.maps",
-        "contents": "EDGEmap is in early development: there is nothing to edit yet.\n[Read the plan](command:edgemap.openDocs)"
+        "contents": "No map is open.\n[Open the Map Editor](command:edgemap.open)\n[New Map](command:edgemap.newMap)\n[Read the docs](command:edgemap.openDocs)"
+      },
+      {
+        "view": "edgemap.markers",
+        "contents": "Open a map to see its markers.",
+        "when": "!edgemap.hasMap"
+      },
+      {
+        "view": "edgemap.districts",
+        "contents": "Open a map to see its districts.",
+        "when": "!edgemap.hasMap"
+      },
+      {
+        "view": "edgemap.districts",
+        "contents": "No districts yet.\n[Draw a District](command:edgemap.drawDistrict)",
+        "when": "edgemap.hasMap"
+      },
+      {
+        "view": "edgemap.gangs",
+        "contents": "No gangs or factions yet.\n[Add a Gang](command:edgemap.addGang)",
+        "when": "edgemap.hasMap"
       }
     ],
     "commands": [
+      {
+        "command": "edgemap.open",
+        "title": "Open the Map Editor",
+        "category": "EDGEmap",
+        "icon": "$(map)"
+      },
+      {
+        "command": "edgemap.newMap",
+        "title": "New Map",
+        "category": "EDGEmap",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "edgemap.openMap",
+        "title": "Open a Map File",
+        "category": "EDGEmap",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "edgemap.loadModel",
+        "title": "Load a Model as the Map",
+        "category": "EDGEmap",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "edgemap.addMarker",
+        "title": "Add a Marker",
+        "category": "EDGEmap",
+        "icon": "$(add)"
+      },
+      {
+        "command": "edgemap.drawDistrict",
+        "title": "Draw a District",
+        "category": "EDGEmap",
+        "icon": "$(add)"
+      },
+      {
+        "command": "edgemap.addGang",
+        "title": "Add a Gang or Faction",
+        "category": "EDGEmap",
+        "icon": "$(add)"
+      },
+      {
+        "command": "edgemap.addGangToDistrict",
+        "title": "Add a Gang to This District",
+        "category": "EDGEmap",
+        "icon": "$(organization)"
+      },
+      {
+        "command": "edgemap.removeGangFromDistrict",
+        "title": "Take Out of This District",
+        "category": "EDGEmap",
+        "icon": "$(close)"
+      },
+      {
+        "command": "edgemap.remove",
+        "title": "Remove",
+        "category": "EDGEmap",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "edgemap.pickIcon",
+        "title": "Choose an Icon",
+        "category": "EDGEmap",
+        "icon": "$(file-media)"
+      },
+      {
+        "command": "edgemap.clearIcon",
+        "title": "Remove the Icon",
+        "category": "EDGEmap"
+      },
+      {
+        "command": "edgemap.revealFile",
+        "title": "Show the File in the File Manager",
+        "category": "EDGEmap"
+      },
+      {
+        "command": "edgemap.select",
+        "title": "Select",
+        "category": "EDGEmap"
+      },
       {
         "command": "edgemap.openDocs",
         "title": "Open the Docs",
         "category": "EDGEmap",
         "icon": "$(book)"
       }
-    ]
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "edgemap.select",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.removeGangFromDistrict",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.revealFile",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.loadModel",
+          "when": "edgemap.hasMap"
+        },
+        {
+          "command": "edgemap.addMarker",
+          "when": "edgemap.hasMap"
+        },
+        {
+          "command": "edgemap.drawDistrict",
+          "when": "edgemap.hasMap"
+        },
+        {
+          "command": "edgemap.addGang",
+          "when": "edgemap.hasMap"
+        },
+        {
+          "command": "edgemap.addGangToDistrict",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.remove",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.pickIcon",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.clearIcon",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "edgemap.newMap",
+          "when": "view == edgemap.maps",
+          "group": "navigation@1"
+        },
+        {
+          "command": "edgemap.openMap",
+          "when": "view == edgemap.maps",
+          "group": "navigation@2"
+        },
+        {
+          "command": "edgemap.loadModel",
+          "when": "view == edgemap.maps && edgemap.hasMap",
+          "group": "navigation@3"
+        },
+        {
+          "command": "edgemap.openDocs",
+          "when": "view == edgemap.maps",
+          "group": "navigation@4"
+        },
+        {
+          "command": "edgemap.addMarker",
+          "when": "view == edgemap.markers && edgemap.hasMap",
+          "group": "navigation"
+        },
+        {
+          "command": "edgemap.drawDistrict",
+          "when": "view == edgemap.districts && edgemap.hasMap",
+          "group": "navigation"
+        },
+        {
+          "command": "edgemap.addGang",
+          "when": "view == edgemap.gangs && edgemap.hasMap",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "edgemap.loadModel",
+          "when": "view == edgemap.maps && viewItem == mapFileOpen",
+          "group": "inline"
+        },
+        {
+          "command": "edgemap.remove",
+          "when": "view == edgemap.maps && viewItem == model",
+          "group": "inline"
+        },
+        {
+          "command": "edgemap.revealFile",
+          "when": "view == edgemap.maps && viewItem == model",
+          "group": "1_file"
+        },
+        {
+          "command": "edgemap.addMarker",
+          "when": "view == edgemap.markers && viewItem == markerGroup",
+          "group": "inline"
+        },
+        {
+          "command": "edgemap.remove",
+          "when": "view == edgemap.markers && viewItem == marker",
+          "group": "inline"
+        },
+        {
+          "command": "edgemap.addGangToDistrict",
+          "when": "view == edgemap.districts && viewItem == district",
+          "group": "inline@1"
+        },
+        {
+          "command": "edgemap.remove",
+          "when": "view == edgemap.districts && viewItem == district",
+          "group": "inline@2"
+        },
+        {
+          "command": "edgemap.pickIcon",
+          "when": "view == edgemap.districts && viewItem == district",
+          "group": "1_icon"
+        },
+        {
+          "command": "edgemap.removeGangFromDistrict",
+          "when": "view == edgemap.districts && viewItem == districtGang",
+          "group": "inline"
+        },
+        {
+          "command": "edgemap.pickIcon",
+          "when": "view == edgemap.gangs && viewItem == gang",
+          "group": "1_icon"
+        },
+        {
+          "command": "edgemap.remove",
+          "when": "view == edgemap.gangs && viewItem == gang",
+          "group": "inline"
+        }
+      ]
+    }
   },
   "scripts": {
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/webview/tsconfig.json --noEmit",
     "test": "node esbuild.mjs --tests && node --test \"dist-test/*.test.cjs\"",
     "vscode:prepublish": "node esbuild.mjs --production",
     "package": "vsce package --no-dependencies --readme-path README.marketplace.md",
@@ -85,10 +358,12 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@types/three": "^0.170.0",
     "@types/vscode": "1.90.0",
     "@vscode/vsce": "^4.0.0",
     "esbuild": "^0.28.2",
     "ovsx": "^1.3.0",
+    "three": "^0.170.0",
     "typescript": "~5.9.3"
   }
 }

@@ -1,23 +1,257 @@
-// EDGEmap's extension, at M0: the side bar's Maps view (empty, with a link to the plan) and one
-// command. The editor comes with the phases in docs/design.md.
+// EDGEmap's extension: the map editor (a custom editor over `*.edgemap.json`), the side bar's
+// views and the commands that change the map in front. Design and phases: docs/design.md.
 import * as vscode from "vscode";
+import * as path from "node:path";
 import { DOCS_URL } from "./links";
+import { EDITOR_VIEW_TYPE, MapEditorProvider } from "./editor";
+import { Hub, MapSession } from "./session";
+import { DistrictsView, GangsView, MapsView, MarkersView, Node } from "./views";
+import { PropertiesView } from "./properties";
+import { Selection, addGang, addModel, newMap, patchItem, removeItem, serialize, setGangInDistrict, slug } from "./model";
+import { MARKER_GROUPS, MARKER_TYPES, markerGroup } from "./markerTypes";
 
-/** The Maps view has no rows yet; its welcome text (package.json) says so. */
-class MapsView implements vscode.TreeDataProvider<never> {
-  getTreeItem(): vscode.TreeItem {
-    throw new Error("The Maps view has no rows yet");
-  }
-  getChildren(): never[] {
-    return [];
+/** What a command was called on: a row of a view, or a selection sent by a page. */
+function selectionOf(arg: unknown, hub: Hub): Selection | undefined {
+  const a = arg as { kind?: string; id?: string; gang?: string } | undefined;
+  if (!a) return hub.active?.selection;
+  switch (a.kind) {
+    case "model":
+    case "marker":
+    case "district":
+    case "gang":
+      return { kind: a.kind, id: String(a.id) };
+    case "districtGang":
+      return { kind: "gang", id: String(a.gang) };
+    default:
+      return hub.active?.selection;
   }
 }
 
 export function activate(context: vscode.ExtensionContext): void {
+  const hub = new Hub(context);
+  const maps = new MapsView(hub);
+  const markers = new MarkersView(hub);
+  const districts = new DistrictsView(hub);
+  const gangs = new GangsView(hub);
+
+  const mapsTree = vscode.window.createTreeView("edgemap.maps", { treeDataProvider: maps });
+  const markersTree = vscode.window.createTreeView("edgemap.markers", { treeDataProvider: markers, manageCheckboxStateManually: true });
+  const districtsTree = vscode.window.createTreeView("edgemap.districts", { treeDataProvider: districts });
+  const gangsTree = vscode.window.createTreeView("edgemap.gangs", { treeDataProvider: gangs });
+
+  markersTree.onDidChangeCheckboxState((e) => {
+    for (const [node, state] of e.items) {
+      if (node.kind === "group") hub.setGroupHidden(node.group, state === vscode.TreeItemCheckboxState.Unchecked);
+    }
+  });
+
+  // A pick on the map shows in the views too.
+  let shown = "";
+  hub.onChange(() => {
+    const sel = hub.active?.selection;
+    const key = sel ? `${sel.kind}:${sel.id}` : "";
+    if (key === shown) return;
+    shown = key;
+    if (!sel) return;
+    const quiet = { select: true, focus: false };
+    if (sel.kind === "marker" && markersTree.visible) void markersTree.reveal({ kind: "marker", id: sel.id }, quiet).then(undefined, () => {});
+    if (sel.kind === "district" && districtsTree.visible) void districtsTree.reveal({ kind: "district", id: sel.id }, quiet).then(undefined, () => {});
+    if (sel.kind === "gang" && gangsTree.visible) void gangsTree.reveal({ kind: "gang", id: sel.id }, quiet).then(undefined, () => {});
+  });
+
+  const openWith = (uri: vscode.Uri) => vscode.commands.executeCommand("vscode.openWith", uri, EDITOR_VIEW_TYPE);
+
+  /** The map in front, or a message saying there is none. */
+  const need = (): MapSession | undefined => {
+    if (!hub.active) void vscode.window.showInformationMessage("Open a map first: EDGEmap: Open the Map Editor.");
+    return hub.active;
+  };
+
+  const register = (id: string, fn: (...args: any[]) => unknown) => context.subscriptions.push(vscode.commands.registerCommand(id, fn));
+
+  register("edgemap.openDocs", () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL)));
+
+  register("edgemap.open", async () => {
+    if (hub.active) return hub.active.panel.reveal();
+    const files = await maps.scan();
+    if (files.length) return openWith(files[0]);
+    // No map yet: an empty one, the size of the game's map, saved when the modder chooses.
+    try {
+      return await openWith(vscode.Uri.from({ scheme: "untitled", path: "New Map.edgemap.json" }));
+    } catch {
+      return vscode.commands.executeCommand("edgemap.newMap");
+    }
+  });
+
+  register("edgemap.newMap", async () => {
+    const name = await vscode.window.showInputBox({ title: "New map", prompt: "The map's name, as the game will show it", value: "New Map" });
+    if (!name?.trim()) return;
+    const id = slug(name);
+    const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
+    const uri = await vscode.window.showSaveDialog({
+      title: "Where to keep the map",
+      defaultUri: folder ? vscode.Uri.joinPath(folder, "maps", id, `${id}.edgemap.json`) : undefined,
+      filters: { "EDGEmap map": ["edgemap.json"] },
+    });
+    if (!uri) return;
+    const target = uri.path.endsWith(".edgemap.json") ? uri : uri.with({ path: uri.path.replace(/(\.json)?$/, ".edgemap.json") });
+    await vscode.workspace.fs.writeFile(target, Buffer.from(serialize(newMap(name.trim())), "utf8"));
+    await maps.scan();
+    return openWith(target);
+  });
+
+  register("edgemap.openMap", async (uri?: vscode.Uri) => {
+    if (!(uri instanceof vscode.Uri)) {
+      const picked = await vscode.window.showOpenDialog({ title: "Open a map", filters: { "EDGEmap map": ["json"] }, canSelectMany: false });
+      if (!picked?.length) return;
+      uri = picked[0];
+    }
+    return openWith(uri);
+  });
+
+  register("edgemap.select", (selection: Selection) => hub.active?.select(selection, { focus: true }));
+
+  register("edgemap.loadModel", async () => {
+    const s = need();
+    if (!s) return;
+    const picked = await vscode.window.showOpenDialog({
+      title: "Load a model as the map",
+      filters: { "glTF models": ["glb", "gltf"] },
+      canSelectMany: true,
+      defaultUri: s.folder ? vscode.Uri.file(s.folder) : undefined,
+    });
+    if (!picked?.length) return;
+    let last = "";
+    await s.update((map) => {
+      for (const uri of picked) {
+        const r = addModel(map, s.storedPath(uri.fsPath));
+        map = r.map;
+        last = r.id;
+      }
+      return map;
+    });
+    if (last) s.select({ kind: "model", id: last });
+    s.post({ type: "fit" });
+  });
+
+  register("edgemap.addMarker", async (arg?: Node) => {
+    const s = need();
+    if (!s) return;
+    const group = arg?.kind === "group" ? arg.group : undefined;
+    const items: (vscode.QuickPickItem & { type?: string })[] = [];
+    for (const g of MARKER_GROUPS) {
+      if (group && g.id !== group) continue;
+      items.push({ label: g.name, kind: vscode.QuickPickItemKind.Separator });
+      for (const t of MARKER_TYPES) if (t.group === g.id) items.push({ label: t.name, description: markerGroup(t.group).name, type: t.id });
+    }
+    const pick = await vscode.window.showQuickPick(items, { title: "Add a marker", placeHolder: "The kind of marker; then click the map where it goes" });
+    if (!pick?.type) return;
+    hub.setGroupHidden(MARKER_TYPES.find((t) => t.id === pick.type)!.group, false);
+    s.setMode({ kind: "placeMarker", markerType: pick.type });
+  });
+
+  register("edgemap.drawDistrict", () => need()?.setMode({ kind: "drawDistrict" }));
+
+  register("edgemap.addGang", async () => {
+    const s = need();
+    if (!s) return;
+    const name = await vscode.window.showInputBox({ title: "New gang or faction", prompt: "Its name" });
+    if (!name?.trim()) return;
+    let id = "";
+    await s.update((map) => {
+      const r = addGang(map, name.trim());
+      id = r.id;
+      return r.map;
+    });
+    if (id) s.select({ kind: "gang", id });
+    return id;
+  });
+
+  register("edgemap.addGangToDistrict", async (arg?: unknown) => {
+    const s = need();
+    const sel = selectionOf(arg, hub);
+    if (!s || sel?.kind !== "district") return;
+    const d = s.map.districts.find((x) => x.id === sel.id);
+    if (!d) return;
+    const NEW = "$new";
+    const items = [
+      ...s.map.gangs.filter((g) => !d.gangs.includes(g.id)).map((g) => ({ label: g.name || g.id, id: g.id })),
+      { label: "$(add) New gang or faction...", id: NEW },
+    ];
+    const pick = await vscode.window.showQuickPick(items, { title: `A gang that operates in ${d.name}` });
+    if (!pick) return;
+    let gang = pick.id;
+    if (gang === NEW) {
+      const name = await vscode.window.showInputBox({ title: "New gang or faction", prompt: "Its name" });
+      if (!name?.trim()) return;
+      await s.update((map) => {
+        const r = addGang(map, name.trim());
+        gang = r.id;
+        return setGangInDistrict(r.map, d.id, r.id, true);
+      });
+    } else {
+      await s.update((map) => setGangInDistrict(map, d.id, gang, true));
+    }
+  });
+
+  register("edgemap.removeGangFromDistrict", async (arg?: Node) => {
+    const s = need();
+    if (!s || arg?.kind !== "districtGang") return;
+    await s.update((map) => setGangInDistrict(map, arg.district, arg.gang, false));
+  });
+
+  register("edgemap.remove", async (arg?: unknown) => {
+    const s = need();
+    const sel = selectionOf(arg, hub);
+    if (!s || !sel || sel.kind === "map") return;
+    await s.update((map) => removeItem(map, sel));
+  });
+
+  register("edgemap.pickIcon", async (arg?: unknown) => {
+    const s = need();
+    const sel = selectionOf(arg, hub);
+    if (!s || !sel || (sel.kind !== "district" && sel.kind !== "gang")) return;
+    const picked = await vscode.window.showOpenDialog({
+      title: "Choose an icon",
+      filters: { Pictures: ["png", "jpg", "jpeg", "webp", "svg"] },
+      canSelectMany: false,
+      defaultUri: s.folder ? vscode.Uri.file(s.folder) : undefined,
+    });
+    if (!picked?.length) return;
+    await s.update((map) => patchItem(map, sel, { icon: s.storedPath(picked[0].fsPath) }));
+  });
+
+  register("edgemap.clearIcon", async (arg?: unknown) => {
+    const s = need();
+    const sel = selectionOf(arg, hub);
+    if (!s || !sel || (sel.kind !== "district" && sel.kind !== "gang")) return;
+    await s.update((map) => patchItem(map, sel, { icon: "" }));
+  });
+
+  register("edgemap.revealFile", (arg?: unknown) => {
+    const s = hub.active;
+    const sel = selectionOf(arg, hub);
+    const m = s && sel?.kind === "model" ? s.map.models.find((x) => x.id === sel.id) : undefined;
+    if (s && m) void vscode.commands.executeCommand("revealFileInOS", vscode.Uri.file(path.resolve(s.resolve(m.file))));
+  });
+
+  // Opening EDGEmap opens the editor: the first time its side bar shows with no map open.
+  let opened = false;
+  mapsTree.onDidChangeVisibility((e) => {
+    if (!e.visible || opened || hub.sessions.size) return;
+    opened = true;
+    void vscode.commands.executeCommand("edgemap.open");
+  });
+
   context.subscriptions.push(
-    vscode.window.registerTreeDataProvider("edgemap.maps", new MapsView()),
-    vscode.commands.registerCommand("edgemap.openDocs", () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL))),
+    mapsTree, markersTree, districtsTree, gangsTree,
+    vscode.window.registerCustomEditorProvider(EDITOR_VIEW_TYPE, new MapEditorProvider(hub), {
+      webviewOptions: { retainContextWhenHidden: true },
+      supportsMultipleEditorsPerDocument: false,
+    }),
+    vscode.window.registerWebviewViewProvider("edgemap.properties", new PropertiesView(hub)),
   );
+  void vscode.commands.executeCommand("setContext", "edgemap.hasMap", false);
 }
 
 export function deactivate(): void {}
