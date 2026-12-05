@@ -99,6 +99,8 @@ The **Map place spike** app stays on in REDnode's launcher (permission **Allowed
 
 The packed build was made from the command-line bake of 2026-12-04. Icons given in the editor's test after it show in the game only once the project is packed again.
 
+Deployed on 2026-12-05 at the owner's yes, with the game closed: the EDGEdeck mod `hongkong`, directly above `hong-kong-map-17`, with `maps-test-2` off. `modlist.txt` lists `HongKongEDGEmap.archive` before `HongKongMap.archive`.
+
 | Step | Do | Should show |
 |---|---|---|
 | 1 | Start the game, load a save in Night City, open the hub (Tab) | The map cell says **MAPS** |
