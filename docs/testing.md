@@ -75,6 +75,8 @@ The project is packed after the bake (`packed\` holds `HongKongEDGEmap.archive`,
 
 The **Map place spike** app stays on in REDnode's launcher (permission **Allowed**): it spawns the ground.
 
+The packed build was made from the command-line bake of 2026-12-04. Icons given in the editor's test after it show in the game only once the project is packed again.
+
 | Step | Do | Should show |
 |---|---|---|
 | 1 | Start the game, load a save in Night City, open the hub (Tab) | The map cell says **MAPS** |
