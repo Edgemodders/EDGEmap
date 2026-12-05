@@ -2,7 +2,7 @@
   "name": "edgemap",
   "displayName": "EDGEmap",
   "description": "Map making for Cyberpunk 2077: lay roads and place buildings on a city map, bake it, and deploy it as a map and a place to play. In early development.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -199,10 +199,37 @@
         "title": "Open the Docs",
         "category": "EDGEmap",
         "icon": "$(book)"
+      },
+      {
+        "command": "edgemap.addToProject",
+        "title": "Add to Project",
+        "category": "EDGEmap",
+        "icon": "$(package)"
       }
     ],
+    "configuration": {
+      "title": "EDGEmap",
+      "properties": {
+        "edgemap.gameDir": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "The Cyberpunk 2077 folder. **Add to Project** reads the game's own map screen from it. Empty: the usual Steam and GOG places are tried, and EDGEmap asks once when the game is not there."
+        },
+        "edgemap.redbridge": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "A `REDbridge.exe` to use. Empty: the newest one REDcode, EDGEdeck or REDnode fetched."
+        }
+      }
+    },
     "menus": {
       "commandPalette": [
+        {
+          "command": "edgemap.addToProject",
+          "when": "edgemap.hasMap"
+        },
         {
           "command": "edgemap.select",
           "when": "false"

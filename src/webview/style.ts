@@ -12,6 +12,8 @@ body.placing #view { cursor: crosshair; }
 #toolbar button { background: transparent; color: #f5dfe2; border: 1px solid transparent; padding: 4px 9px; font: inherit; cursor: pointer; }
 #toolbar button:hover { border-color: rgba(94, 246, 255, 0.7); color: #5ef6ff; }
 #toolbar button.on { background: rgba(94, 246, 255, 0.16); border-color: rgba(94, 246, 255, 0.7); color: #5ef6ff; }
+#toolbar button.primary { border-color: rgba(252, 238, 10, 0.6); color: #fcee0a; }
+#toolbar button.primary:hover { background: rgba(252, 238, 10, 0.14); border-color: #fcee0a; color: #fcee0a; }
 #banner { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); max-width: 70%; padding: 6px 12px; background: rgba(11, 6, 8, 0.9); border: 1px solid #5ef6ff; color: #5ef6ff; text-align: center; }
 #error { position: absolute; left: 10px; right: 10px; bottom: 34px; padding: 6px 10px; background: rgba(60, 8, 12, 0.94); border: 1px solid #ff6b6b; color: #ffd1d1; }
 #coords { position: absolute; left: 10px; bottom: 8px; padding: 2px 6px; background: rgba(11, 6, 8, 0.7); font-family: var(--vscode-editor-font-family, monospace); color: #f2919c; }

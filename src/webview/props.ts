@@ -87,6 +87,21 @@ function removeButton(label: string): HTMLElement {
   return b;
 }
 
+function travelRow(travel: boolean): HTMLElement {
+  const box = el("input", { type: "checkbox", checked: travel });
+  box.addEventListener("change", () => patch({ travel: box.checked }));
+  return el("div", {},
+    el("div", { class: "checks" }, el("label", {}, box, "V can stand in this place")),
+    el("div", { class: "hint" }, "On: V's own marker shows on this map while V is there, and a click on one of its fast travel markers takes V to it. Leave it off for a map with no ground to stand on."),
+  );
+}
+
+function addToProject(): HTMLElement {
+  const b = el("button", {}, "Add to Project");
+  b.addEventListener("click", () => send({ type: "command", command: "edgemap.addToProject", args: [] }));
+  return el("div", { class: "buttons" }, b);
+}
+
 function mapSheet(map: MapFile): HTMLElement[] {
   return [
     el("h2", {}, "Map"),
@@ -94,6 +109,11 @@ function mapSheet(map: MapFile): HTMLElement[] {
     text("Id", "id", map.id, { hint: "Names the map's files in the mod: lowercase letters, digits and _." }),
     numbers("Ground, south-west corner", "bounds.min", map.bounds.min, ["X", "Y"]),
     numbers("Ground, north-east corner", "bounds.max", map.bounds.max, ["X", "Y"]),
+    el("h3", {}, "In the game"),
+    numbers("Place in the world", "origin", map.origin, ["X", "Y", "Z"]),
+    el("div", { class: "hint" }, "Where the map's own 0, 0, 0 sits in the game world. Add to Project moves the whole map by it. 0, 0, 0 lays the map over Night City's place."),
+    travelRow(map.travel),
+    addToProject(),
     el("div", { class: "hint" }, `${map.models.length} model(s), ${map.markers.length} marker(s), ${map.districts.length} district(s), ${map.gangs.length} gang(s).`),
   ];
 }

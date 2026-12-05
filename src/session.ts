@@ -7,6 +7,7 @@ import {
   MapFile, Selection, Vec2, Vec3, addDistrict, addMarker, findItem, newMap, parseMap, patchItem, removeItem, serialize,
 } from "./model";
 import { markerType } from "./markerTypes";
+import { ATLAS_CELL, type BakePlan } from "./bake/plan";
 
 export type Mode =
   | { kind: "idle" }
@@ -267,6 +268,46 @@ export class MapSession {
       case "command":
         await vscode.commands.executeCommand(String(msg.command));
         break;
+      case "atlas": {
+        const done = this.atlasWaiters.get(Number(msg.id));
+        const url = typeof msg.dataUrl === "string" ? msg.dataUrl : "";
+        const comma = url.indexOf(",");
+        done?.(url.startsWith("data:image/png;base64,") ? new Uint8Array(Buffer.from(url.slice(comma + 1), "base64")) : undefined);
+        break;
+      }
     }
+  }
+
+  // ---- the icon sheet, for Add to Project
+
+  private atlasSeq = 0;
+  private readonly atlasWaiters = new Map<number, (png: Uint8Array | undefined) => void>();
+
+  /**
+   * The map's icons drawn on one sheet, as a PNG: the page draws them (a browser reads every
+   * picture format and scales well), each inside its cell. Nothing when the page does not answer.
+   */
+  drawAtlas(plan: BakePlan): Promise<Uint8Array | undefined> {
+    if (!this.ready) return Promise.resolve(undefined);
+    const id = ++this.atlasSeq;
+    const pictures = this.pictureUrls();
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        this.atlasWaiters.delete(id);
+        resolve(undefined);
+      }, 20000);
+      this.atlasWaiters.set(id, (png) => {
+        clearTimeout(timer);
+        this.atlasWaiters.delete(id);
+        resolve(png);
+      });
+      this.post({
+        type: "drawAtlas",
+        id,
+        sheet: plan.sheet,
+        cell: ATLAS_CELL,
+        parts: plan.parts.map((p) => ({ column: p.column, row: p.row, url: pictures[p.icon] ?? "" })),
+      });
+    });
   }
 }

@@ -12,6 +12,7 @@ import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import type { District, MapFile, MapModel, Marker, ModelKind, Selection, Vec2, Vec3 } from "../model";
 import { districtAt, newMap } from "../model";
 import { groupOfType, markerType } from "../markerTypes";
+import { partKind } from "../kinds";
 import { MAP_CSS } from "./style";
 
 declare function acquireVsCodeApi(): { postMessage(m: unknown): void; getState(): any; setState(s: unknown): void };
@@ -49,6 +50,8 @@ document.body.innerHTML = `
   <span class="gap"></span>
   <button id="top" title="Look straight down, north up">Top-down</button>
   <button id="fit" title="Show the whole map">Fit</button>
+  <span class="gap"></span>
+  <button data-command="edgemap.addToProject" class="primary" title="Bake the map into its mod project: its meshes, its screen, its markers, districts and gangs">Add to Project</button>
 </div>
 <div id="banner" hidden></div>
 <div id="error" hidden></div>
@@ -195,15 +198,6 @@ const ROADS_THROUGH = new THREE.MeshBasicMaterial({
   color: LOOK.roadsThrough, transparent: true, opacity: 70 / 255, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
 });
 
-function guessKind(text: string): Exclude<ModelKind, "auto"> {
-  const t = text.toLowerCase();
-  if (/road|street|highway|motorway/.test(t)) return "roads";
-  if (/path|foot|rail|metro|track/.test(t)) return "paths";
-  if (/water|sea|river|harbo|ocean|lake/.test(t)) return "water";
-  if (/terrain|ground|land|cliff/.test(t)) return "terrain";
-  return "buildings";
-}
-
 interface Loaded {
   stamp: string;
   name: string;
@@ -217,10 +211,9 @@ const gltf = new GLTFLoader();
 
 function styleModel(model: MapModel, l: Loaded): void {
   for (const twin of l.root.children.filter((c) => c.userData.twin)) l.root.remove(twin);
-  const fileKind = guessKind(l.name);
   for (const mesh of l.meshes) {
     const matName = Array.isArray(mesh.userData.sourceMaterial) ? "" : String(mesh.userData.sourceMaterial ?? "");
-    const kind = model.kind !== "auto" ? model.kind : fileKind !== "buildings" ? fileKind : guessKind(`${mesh.name} ${matName}`);
+    const kind = partKind(model.kind, l.name, `${mesh.name} ${matName}`);
     mesh.material = MATERIALS[kind];
     mesh.userData.kind = kind;
   }
@@ -846,8 +839,46 @@ window.addEventListener("message", (e) => {
     case "fit":
       wantFit = true;
       break;
+    case "drawAtlas":
+      void drawAtlas(msg.sheet, msg.cell, msg.parts).then(
+        (dataUrl) => send({ type: "atlas", id: msg.id, dataUrl }),
+        () => send({ type: "atlas", id: msg.id, dataUrl: "" }),
+      );
+      break;
   }
 });
+
+// ---- the icon sheet, for Add to Project
+
+/**
+ * The map's icons on one sheet: each picture scaled to fit inside its cell, with a margin, on a
+ * clear ground. The game's own district badges are about 112 px in such a cell.
+ */
+async function drawAtlas(sheet: { width: number; height: number }, cell: number, parts: { column: number; row: number; url: string }[]): Promise<string> {
+  const c = document.createElement("canvas");
+  c.width = sheet.width;
+  c.height = sheet.height;
+  const g = c.getContext("2d")!;
+  g.imageSmoothingQuality = "high";
+  const margin = Math.round(cell / 16);
+  const room = cell - margin * 2;
+  for (const p of parts) {
+    if (!p.url) continue;
+    const img = new Image();
+    img.src = p.url;
+    try {
+      await img.decode();
+    } catch {
+      continue;
+    }
+    // A picture with no size of its own (some SVGs) fills the room.
+    const w = img.naturalWidth || room, h = img.naturalHeight || room;
+    const k = Math.min(room / w, room / h);
+    const dw = w * k, dh = h * k;
+    g.drawImage(img, p.column * cell + (cell - dw) / 2, p.row * cell + (cell - dh) / 2, dw, dh);
+  }
+  return c.toDataURL("image/png");
+}
 
 // ---- drawing each frame
 

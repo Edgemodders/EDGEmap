@@ -8,7 +8,7 @@ const watch = process.argv.includes("--watch");
 const tests = process.argv.includes("--tests");
 const production = process.argv.includes("--production");
 
-const common = { bundle: true, sourcemap: !production, minify: production, logLevel: "info" };
+const common = { bundle: true, sourcemap: !production, minify: production, logLevel: "info", loader: { ".reds": "text" } };
 
 const extension = {
   ...common,
@@ -42,6 +42,9 @@ const pages = {
   outdir: "dist/webview",
 };
 
-if (tests) await esbuild.build(testBuild);
+// The bake from a command line, for checks (src/bake/cli.ts). Built with the tests, never shipped.
+const cli = { ...testBuild, entryPoints: { "bake-cli": "src/bake/cli.ts" } };
+
+if (tests) await Promise.all([esbuild.build(testBuild), esbuild.build(cli)]);
 else if (watch) await Promise.all([extension, pages].map(async (b) => (await esbuild.context(b)).watch()));
 else await Promise.all([esbuild.build(extension), esbuild.build(pages)]);

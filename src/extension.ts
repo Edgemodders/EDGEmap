@@ -9,6 +9,7 @@ import { DistrictsView, GangsView, MapsView, MarkersView, Node } from "./views";
 import { PropertiesView } from "./properties";
 import { Selection, addGang, addModel, newMap, patchItem, removeItem, serialize, setGangInDistrict, slug } from "./model";
 import { MARKER_GROUPS, MARKER_TYPES, markerGroup } from "./markerTypes";
+import { Baker } from "./addToProject";
 
 /** What a command was called on: a row of a view, or a selection sent by a page. */
 function selectionOf(arg: unknown, hub: Hub): Selection | undefined {
@@ -70,6 +71,14 @@ export function activate(context: vscode.ExtensionContext): void {
   const register = (id: string, fn: (...args: any[]) => unknown) => context.subscriptions.push(vscode.commands.registerCommand(id, fn));
 
   register("edgemap.openDocs", () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL)));
+
+  // Add to Project: the map in front, baked into its mod project (src/bake).
+  const baker = new Baker();
+  context.subscriptions.push(baker);
+  register("edgemap.addToProject", () => {
+    const s = need();
+    return s ? baker.run(s) : undefined;
+  });
 
   register("edgemap.open", async () => {
     if (hub.active) return hub.active.panel.reveal();

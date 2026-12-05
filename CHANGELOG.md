@@ -18,3 +18,6 @@ How to keep it (the Edgemodders convention):
 - A filter for markers: a checkbox on each group in the Markers view, as in the game's map.
 - Districts: draw an outline from above, then name it, colour it, give it an icon and reshape it by its corners.
 - Gangs and factions: each with a name and an icon, listed in the districts they operate in.
+- **Add to Project**: one button bakes the map into a WolvenKit project, ready to pack and deploy. It writes the map's meshes with the game's own map materials, its copy of the game's map screen, its markers, its districts with their names, icons and gangs, and its entry in the game's menu list. In the game, the hub's MAP cell becomes MAPS, with a button for the map beside Night City's. Needs REDbridge (fetched by REDcode or EDGEdeck) and, in the game, redscript, Codeware and TweakXL.
+- A map has a place in the world (where its own 0, 0, 0 sits) and a switch for whether V can stand there: on, V's marker shows on the map and a fast travel marker takes V to it.
+- Settings: `edgemap.gameDir` and `edgemap.redbridge`, both found by themselves when left empty.

@@ -6,7 +6,7 @@ EDGEmap is one product in two halves: a **VS Code extension** for laying out a m
 
 | Document | What it covers |
 |---|---|
-| [Design](design.html) | The direction so far: the parts, the two layers (the map and the playable city), roads, and what comes next |
+| [Design](design.html) | The direction so far: the parts, the two layers (the map and the playable city), roads, the map editor, Add to Project, and what comes next |
 | [Tests](testing.html) | Every test, with its steps for running again |
 | [Dev setup](dev-setup.html) | Building, packaging and releasing EDGEmap |
 | [Changelog](changelog.html) | What changed in each release |
@@ -20,8 +20,8 @@ As of 2026-12-04. Each phase ends with a hand test by the owner.
 | M0 Repo | Done 2026-12-02: the scaffold, the workflows, the brand, the folders for the framework and the app packs, and the direction in the design |
 | E1 Editor | Built 2026-12-04 in EDGEmap 0.1.0, hand test not run: the map editor on an empty plane, GLB models in the game map's look, markers with a filter, the side bar's views and Properties |
 | E2 Districts and gangs | Built 2026-12-04 in EDGEmap 0.1.0, hand test not run: outlines drawn from above, names, colours, icons, and the gangs of each district |
-| E3 Add to Project | Planned: the map baked into a WolvenKit project |
-| E4 Maps list | Planned: the hub's Maps button listing every installed map |
+| E3 Add to Project | Built 2026-12-04 in EDGEmap 0.2.0, hand tests not run: one button bakes the map into a WolvenKit project (meshes with the game's map materials, the map screen, markers, districts and gangs, the menu entry). Run for real on the Hong Kong models; not in the game yet |
+| E4 Maps list | The script half built with E3: the hub's MAP cell becomes MAPS, with a button per installed map. Left: several map mods installed together |
 | The walkable city | Spikes in REDnode's repo: roads, a street-level ground, buildings |
 
 The spikes behind the design run in REDnode's repo for now: [docs/maps.md](https://github.com/Edgemodders/REDnode/blob/main/docs/maps.md).

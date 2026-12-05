@@ -93,6 +93,8 @@ The first release of the tool, asked for by the owner on 2026-12-04. It is separ
 |---|---|
 | `id`, `name` | The id names the mod's files; the name is what the game's Maps list shows |
 | `bounds` | The ground the map covers; a new map takes the game map's (x -5,500 to 6,050, y -7,300 to 5,000) |
+| `origin` | Where the map's own 0, 0, 0 sits in the game world. Everything else is in the map's own coordinates; Add to Project moves it all by this. 0, 0, 0 when left out |
+| `travel` | True when V can stand in the place the map shows: V's marker shows on it, and its fast travel markers take V in. False when left out |
 | `models` | GLB files: `file`, `kind` (`auto`, `buildings`, `roads`, `paths`, `terrain`, `water`), `position`, `rotation`, `scale` |
 | `markers` | `id`, `type`, `name`, `description`, `position` |
 | `districts` | `id`, `name`, `color`, `icon`, `outline` (points seen from above), `gangs` (ids) |
@@ -104,23 +106,78 @@ The first release of the tool, asked for by the owner on 2026-12-04. It is separ
 |---|---|---|
 | E1 Editor | The extension, the editor on the empty plane, loading GLB models in the game look, markers (add, edit, move, remove, filter), the side bar's views and Properties | Built in EDGEmap 0.1.0, hand test waiting |
 | E2 Districts and gangs | Drawing and reshaping outlines, name, colour, icon, the gangs of each | Built in EDGEmap 0.1.0, same hand test |
-| E3 Add to Project | The bake: the models into game meshes with the map materials, the map entity, a copy of the map screen, the menu entry, the script for pins, districts and gangs, the camera settings, the icon atlas; all through REDbridge, into a WolvenKit project | Planned. Every step was done by hand for Hong Kong (REDnode's docs/maps.md); the work is turning those scripts into one command |
-| E4 Maps list | The hub's **Maps** button listing every installed map (the framework's first piece, shared by all maps) | Planned, with E3 |
+| E3 Add to Project | The bake: the models into game meshes with the map materials, the map entity, a copy of the map screen, the menu entry, the scripts for markers, districts and gangs, the camera settings, the icon atlas; all through REDbridge, into a WolvenKit project | Built in EDGEmap 0.2.0, hand test waiting. Run for real on the Hong Kong models outside the editor; nothing of it has been in the game yet |
+| E4 Maps list | The hub's **Maps** button listing every installed map | Its script half is built with E3 (the framework's script). What is left: several map mods installed together |
 | E5 First release | Docs, pictures, the Nexus page, the release | Planned |
 
-### Open for E3 and E4
+## Add to Project (E3)
 
-| Question | Note |
+The **Add to Project** button (the editor's toolbar, the map's sheet in Properties, the command palette) bakes the map in front into a WolvenKit project. The modder then packs the project (REDcode's Pack, or WolvenKit) and deploys it. Every step of the bake was first done by hand for the Hong Kong map and proven in the game (REDnode's docs/maps.md); E3 turned those scripts into one command, `src/bake/`.
+
+### What the game needs
+
+| Mod | Why |
 |---|---|
-| Several maps installed together | The Hong Kong spike replaces the game's `menu.inkmenu` to add its screen. Two map mods would both replace it. A shared framework mod that owns the menu entries is the likely answer; unverified |
-| Who owns the Maps button | The Maps test mod (a sibling session's) adds it today. It should move into the framework |
-| A district's hover and outline in the game | The spike borrows one of Night City's districts per new district, so at most as many as Night City has main districts |
-| Gangs on the game's district panel | Not built in the spike; the game's own gang rows are filled by script |
-| Where the map sits in the world | The spike put Hong Kong at an offset. The editor works in the map's own coordinates; the offset is a bake setting |
-| Model licences | The Hong Kong scene is real map data, not for release as it is |
+| redscript | The scripts |
+| Codeware | The hub's Maps panel (a widget reference made from a widget) |
+| TweakXL | Each map's camera settings |
+
+### What it writes
+
+Under the project's `source` folder. The map's own folder is emptied first, so a model taken off the map leaves no mesh behind.
+
+| File | What |
+|---|---|
+| `archive\mod\edgemap\<id>\<id>_<kind>_<n>.mesh` | The models, by kind (terrain, water, paths, roads, buildings), with the game's own map materials |
+| `archive\mod\edgemap\<id>\<id>_3dmap_view.ent` | The game's map entity with Night City's parts hidden, the map's meshes at its place in the world, and its districts' areas |
+| `archive\mod\edgemap\<id>\<id>_world_map.inkwidget` | The game's map screen, showing that entity, with the map's camera settings and its own root name |
+| `archive\mod\edgemap\<id>\<id>_icons.xbm`, `.inkatlas` | The district and gang icons on one sheet, when the map has any |
+| `archive\base\gameplay\gui\fullscreen\menu.inkmenu` | The game's menu list with one more entry, `edgemap_<id>`. **A replaced game file** |
+| `resources\r6\scripts\EDGEmap\EDGEmap.reds` | The framework's script, the same for every map |
+| `resources\r6\scripts\EDGEmap\EDGEmap.Map_<id>.reds` | The map's own script: its name, place, markers, districts and gangs, handed to the framework |
+| `resources\r6\tweaks\EDGEmap\<id>.yaml` | The camera settings: the game's own, with the cursor's bounds round the map |
+| `raw\mod\edgemap\<id>\` | The GLB files and the icon sheet the game files were imported from |
+
+The repo holds no game file. The game's own entity, screen, menu list and atlas are read from the modder's game through REDbridge at each bake and changed in memory (`src/bake/gamefiles.ts`).
+
+### How it works
+
+| Step | How |
+|---|---|
+| Models | Each GLB is read in the extension (`src/bake/glb.ts`, no three.js), put in its place (the model's position, turn and scale), and sorted by kind as the editor draws it (`src/kinds.ts`). Each kind is split into submeshes of at most 20,000 triangles, each one a part of the map, at most 8 a file, and written as a GLB with normals, tangents, a vertex colour and two UV sets, which the game's importer needs. REDbridge imports it over a small mesh of the game's map |
+| Materials | Each mesh gets the game's map materials for its kind: the terrain's, the water's, the flat teal of roads (and again see-through on top, as the game draws its roads), the darker teal of paths, the landmark material for buildings |
+| Districts | The engine's district list is fixed, so each district borrows one of Night City's six main districts for the engine's own hover test and outline. A map takes at most six; more are left out with a warning. The script puts the map's own name, icon and gangs in place of the borrowed district's |
+| Gangs | The game's own gang rows on the map's location bar, spawned from the game's template with the map's names and icons |
+| Markers | Real game map pins of the marker's kind, registered while the map's screen is open and removed when it closes; every other pin is hidden on that screen. A marker's name and description are its tooltip |
+| Icons | The editor's page draws every icon on one sheet (a browser reads any picture format); REDbridge imports it as a UI texture |
+| The place in the world | The map file's `origin`: where the map's own 0, 0, 0 sits in the game world. Meshes, areas, markers and the camera's bounds are moved by it. `travel` says V can stand there: V's marker then shows on the map while V is in it, and a click on a fast travel marker takes V to it |
+| The Maps list | The framework's script turns the hub's MAP cell into MAPS, with NIGHT CITY and one button per installed map. A map joins the list from its own script as the player enters the game |
+
+### Not yet
+
+| Thing | Note |
+|---|---|
+| Several map mods installed together | Each replaces the game's `menu.inkmenu`, and each carries the same framework script: two map mods clash. Several maps baked into one project work (the bake keeps the project's menu list and adds to it). The answer needs a spike in the game: one menu entry and screen shared by every map, the map chosen at run time, in a framework mod of its own |
+| The Maps test mod | It adds its own MAPS panel: switch it off beside a map made here |
+| More than six districts | The engine's limit, until another way to outline a district is found |
+| A district's colour | The game draws its own outline colour; the map's is the editor's only |
+| The game's own marker icons in the editor | Still EDGEmap's drawings |
+| `.gltf` with separate files | GLB only |
+| Packing and deploying | REDcode and EDGEdeck do those |
+
+### Unverified until the in-game test
+
+| Thing | If it fails |
+|---|---|
+| A map's script reaches the framework's list as the player enters the game (`PlayerPuppet.OnGameAttached`) | The hub still says MAP and has no list |
+| The panel's layout with more than one map (buttons 170 apart) | Buttons overlap or run off the cell |
+| A marker kind given as text (`EnumValueFromString`) | No markers show |
+| Gang rows from the game's template with the map's own data | The gang list stays empty |
+| Meshes made by EDGEmap's own GLB writer (their boxes match the Hong Kong meshes proven in game; their shading is unseen) | Parts look wrong or do not draw |
+| The icon sheet drawn by the editor's page (the import and the atlas were run with a ready sheet) | Icons are missing or misplaced |
 
 ## Next
 
-1. The owner's hand test of E1 and E2 (docs/testing.md).
-2. E3 Add to Project, then E4.
+1. The owner's hand tests: the editor (E1, E2), then Add to Project in the editor and the baked map in the game (docs/testing.md).
+2. The spike for several map mods together, then E5.
 3. Apart from this phase: the walkable city (roads, a street-level ground, buildings), still as spikes in REDnode's repo.

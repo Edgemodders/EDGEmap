@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://edgemodders.github.io/EDGEmap/"><img src="docs/assets/brand/badges/docs.svg" alt="docs: read the docs"></a>
-  <img src="docs/assets/brand/badges/status.svg" alt="status: E1 editor built">
+  <img src="docs/assets/brand/badges/status.svg" alt="status: E3 bake built">
   <img src="docs/assets/brand/badges/game.svg" alt="game: Cyberpunk 2077">
   <img src="docs/assets/brand/badges/vscode.svg" alt="runs in: VS Code + REDnode">
   <a href="LICENSE"><img src="docs/assets/brand/badges/license.svg" alt="license: MIT"></a>
@@ -22,14 +22,14 @@ Under both is **a map framework** for REDnode: loading and showing maps, reading
 **[Docs](https://edgemodders.github.io/EDGEmap/)** &middot; [Design](docs/design.md) &middot; [Changelog](CHANGELOG.md) &middot; [Tests](docs/testing.md)
 
 > [!NOTE]
-> **Status: the map editor is built (EDGEmap 0.1.0, 2026-12-04) and waits for its hand test. Nothing is released and there is nothing to install yet.** The editor opens a map on an empty plane the size of the game's map, loads GLB models in the game map's look, and edits markers, districts and their gangs; baking a map into a project (Add to Project) comes next. The plan is in [docs/design.md](docs/design.md), "Phase 1: the map editor". The walkable city is a separate line of work, whose direction is in [docs/design.md](docs/design.md): the map stays a low-poly model for the map screen, and the playable city starts as its copy and is replaced piece by piece; roads come first. The spikes behind it (a Hong Kong map on the game's map screen with districts and pins, a place for it 12 km west of Night City, a way in, and the game's bended roads) run in REDnode's repo for now: [docs/maps.md](https://github.com/Edgemodders/REDnode/blob/main/docs/maps.md).
+> **Status: the map editor and Add to Project are built (EDGEmap 0.2.0, 2026-12-04) and wait for their hand tests. Nothing is released and there is nothing to install yet.** The editor opens a map on an empty plane the size of the game's map, loads GLB models in the game map's look, and edits markers, districts and their gangs. **Add to Project** bakes the map into a WolvenKit project: once deployed, the game's hub lists it under Maps and shows it on the game's own map screen. It has not been in the game yet. The plan is in [docs/design.md](docs/design.md), "Phase 1: the map editor" and "Add to Project (E3)". The walkable city is a separate line of work, whose direction is in [docs/design.md](docs/design.md): the map stays a low-poly model for the map screen, and the playable city starts as its copy and is replaced piece by piece; roads come first. The spikes behind it (a Hong Kong map on the game's map screen with districts and pins, a place for it 12 km west of Night City, a way in, and the game's bended roads) run in REDnode's repo for now: [docs/maps.md](https://github.com/Edgemodders/REDnode/blob/main/docs/maps.md).
 
 ## Repo layout
 
 | Folder | What |
 |---|---|
-| `src/` | The VS Code extension (`edgemodders.edgemap`). At M0: the side bar view and a link to the docs |
-| `framework/` | The map framework for REDnode. Not built yet |
+| `src/` | The VS Code extension (`edgemodders.edgemap`): the map editor, the side bar's views, and the bake behind Add to Project (`src/bake/`) |
+| `framework/` | The map framework. Its first piece: the game script every baked map shares (`scripts/EDGEmap.reds`) |
 | `packs/` | App packs built on the framework, each with its own version, changelog and Nexus page. `edgemap`, the in-game half, is planned |
 | `test/` | Unit tests, `npm test` |
 | `docs/` | The docs site, published at https://edgemodders.github.io/EDGEmap/ |

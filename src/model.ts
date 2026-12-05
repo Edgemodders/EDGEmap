@@ -57,6 +57,13 @@ export interface MapFile {
   name: string;
   /** The ground the map covers. */
   bounds: { min: Vec2; max: Vec2 };
+  /**
+   * Where the map's own origin sits in the game world. Everything else in the file is in the map's
+   * own coordinates; the bake moves it all by this. [0, 0, 0] lays the map over Night City's place.
+   */
+  origin: Vec3;
+  /** True when V can stand in the place the map shows: V's marker shows there, and fast travel markers take V in. */
+  travel: boolean;
   models: MapModel[];
   markers: Marker[];
   districts: District[];
@@ -85,6 +92,8 @@ export function newMap(name = "New Map"): MapFile {
     id: slug(name),
     name,
     bounds: { min: [...GAME_MAP_BOUNDS.min], max: [...GAME_MAP_BOUNDS.max] },
+    origin: [0, 0, 0],
+    travel: false,
     models: [],
     markers: [],
     districts: [],
@@ -154,6 +163,9 @@ export function parseMap(text: string): { map?: MapFile; error?: string } {
     const min = vec(b.min, 2, "bounds.min") as Vec2;
     const max = vec(b.max, 2, "bounds.max") as Vec2;
     if (max[0] <= min[0] || max[1] <= min[1]) throw new Bad("bounds.max must be past bounds.min");
+    const origin = (r.origin === undefined ? [0, 0, 0] : vec(r.origin, 3, "origin")) as Vec3;
+    if (r.travel !== undefined && typeof r.travel !== "boolean") throw new Bad("travel must be true or false");
+    const travel = r.travel === true;
     const models = list(r.models, "models").map((v, i) => {
       const m = obj(v, `models[${i}]`);
       const kind = str(m.kind, `models[${i}].kind`, "auto") as ModelKind;
@@ -205,7 +217,7 @@ export function parseMap(text: string): { map?: MapFile; error?: string } {
     unique(gangs.map((g) => g.id), "gangs");
     unique(districts.map((d) => d.id), "districts");
     return {
-      map: { format: 1, id: str(r.id, "id", slug(name)), name, bounds: { min, max }, models, markers, districts, gangs },
+      map: { format: 1, id: slug(str(r.id, "id", slug(name))), name, bounds: { min, max }, origin, travel, models, markers, districts, gangs },
     };
   } catch (e) {
     if (e instanceof Bad) return { error: e.message };
