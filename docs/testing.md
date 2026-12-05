@@ -43,7 +43,17 @@ In VS Code with the EDGEmap repo open: F5, **Run EDGEmap**. In the new window, o
 | 16 | Save (Ctrl+S; a new map asks where), close the editor, open the file again from the Maps view | Everything is back as saved |
 | 17 | Right-click the map file in the Explorer, **Open With...**, Text Editor; change a marker's name there | The map editor follows the text |
 
-Not run yet.
+Not run by the owner yet.
+
+**Script run, night of 2026-12-04, by EDGEweb's session** (a scratch clone of main at 5509c24, EDGEmap 0.2.0, as a development path in VS Code on a scratch profile; real mouse events on the canvas): all 17 steps as expected. This is the extension's first run inside VS Code. It does not stand in for the owner's test: step 3's question, whether the look is close enough to the game's map, is the owner's.
+
+| Seen on the way | What it is |
+|---|---|
+| Step 3: the eight models were loaded one at a time through the typed-path dialog | The native dialog with several files picked at once was not tried |
+| Step 6: the marker's Z went from 14.12 to 0 after the drag | As written: a dropped marker takes the height of the model under the pointer, and 0 where there is none. Whether a drag should keep its height instead is open |
+| Step 9: Delete and Ctrl+Z tried | The bin in the Markers list was not pressed |
+| Step 15: the gang is removed with no question asked | As written; Ctrl+Z brings it back |
+| Step 16: the map reopens in the tilted default view | The view is not kept in the map file |
 
 ### Add to Project in the editor (E3, EDGEmap 0.2.0)
 
@@ -61,8 +71,20 @@ After the editor's own test above. In VS Code with the EDGEmap repo open: F5, **
 | 8 | Remove one model from the map (the water), press **Add to Project** again | Eight mesh files: the water's is gone from the folder |
 | 9 | Undo the removal (Ctrl+Z), save, **Add to Project** once more | Nine again |
 
-Not run yet. Checked without the editor on 2026-12-04: the same bake run from a command line on this map wrote the same files in 49 s, the meshes' boxes match the Hong Kong meshes proven in the game, the scripts compile with redscript-cli and the game's own compiler (alone, and beside the Hong Kong map's, the Maps test's and REDnode's scripts), and a ready icon sheet imported as a texture with its atlas. The page drawing the sheet (step 7) is unverified.
+Not run by the owner yet.
 
+**Script run, night of 2026-12-04, by EDGEweb's session** (the same set-up as the editor's test above; a scratch project holding a copy of `hongkong.cpmodproj` and `hongkong.edgemap.json` with an empty `source`; REDbridge 0.22.0; the game not started; nothing packed or deployed): all 9 steps as expected.
+
+| Step | Seen |
+|---|---|
+| 3 | Central, Mong Kok and the gang Sun Yee On given icons. The map file stores each icon as a full path, so a map moved to another PC loses its icons (open) |
+| 4 | 44 s. "Hong Kong is in the project: 9 mesh file(s), 935,390 triangles, 5 district(s). Pack and deploy the project to see it under Maps in the game." Progress notes seen for REDbridge's start, the models, each mesh, the icons, the map entity, the menu entry and the map screen; none caught for the scripts (written all the same; the note may be too brief to see) |
+| 7 | The first check of the page drawing the icon sheet: a clear 1024 x 128 sheet, three icons each in its own square, districts then the gang |
+| 8 | 8 mesh files, 932,828 triangles; the water's mesh and its raw GLB gone from the folders |
+
+One bake on REDbridge 0.21.0 into a fresh scratch project also finished: 9 mesh files, 935,390 triangles, 38 s. That copy had no icons, so the icon texture import is unverified on 0.21.0. Not pressed: **Open the Project Folder**.
+
+Checked without the editor on 2026-12-04: the same bake run from a command line on this map wrote the same files in 49 s, the meshes' boxes match the Hong Kong meshes proven in the game, the scripts compile with redscript-cli and the game's own compiler (alone, and beside the Hong Kong map's, the Maps test's and REDnode's scripts), and a ready icon sheet imported as a texture with its atlas.
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 
 The project is packed after the bake (`packed\` holds `HongKongEDGEmap.archive`, the two scripts and the camera settings) and goes in through EDGEdeck. Beside it, in EDGEdeck:
