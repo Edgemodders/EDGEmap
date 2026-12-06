@@ -106,9 +106,18 @@ The first release of the tool, asked for by the owner on 2026-12-04. It is separ
 |---|---|---|
 | E1 Editor | The extension, the editor on the empty plane, loading GLB models in the game look, markers (add, edit, move, remove, filter), the side bar's views and Properties | Built in EDGEmap 0.1.0, hand test waiting |
 | E2 Districts and gangs | Drawing and reshaping outlines, name, colour, icon, the gangs of each | Built in EDGEmap 0.1.0, same hand test |
-| E3 Add to Project | The bake: the models into game meshes with the map materials, the map entity, a copy of the map screen, the menu entry, the scripts for markers, districts and gangs, the camera settings, the icon atlas; all through REDbridge, into a WolvenKit project | Built in EDGEmap 0.2.0, hand test waiting. Run for real on the Hong Kong models outside the editor; nothing of it has been in the game yet |
+| E3 Add to Project | The bake: the models into game meshes with the map materials, the map entity, a copy of the map screen, the menu entry, the scripts for markers, districts and gangs, the camera settings, the icon atlas; all through REDbridge, into a WolvenKit project | Built in EDGEmap 0.2.0, hand test waiting. Run for real on the Hong Kong models, from a command line and by script inside VS Code; the baked test map is deployed to the development game since 2026-12-05 and has not been run there yet |
 | E4 Maps list | The hub's **Maps** button listing every installed map | Its script half is built with E3 (the framework's script). What is left: several map mods installed together |
 | E5 First release | Docs, pictures, the Nexus page, the release | Planned |
+
+Open from the script runs of 2026-12-04 (docs/testing.md), none decided:
+
+| Seen | Question |
+|---|---|
+| The map file stores each icon as a full path | Store icons relative to the map file, so a map moved to another PC keeps them? |
+| A dragged marker takes the height of the model under the pointer, and 0 where there is none | Should a drag keep the marker's height? |
+| A reopened map starts in the default tilted view | Keep the view in the map file? |
+| No progress note was seen for the scripts step of the bake | Likely too brief to see; hold it a moment longer? |
 
 ## Add to Project (E3)
 

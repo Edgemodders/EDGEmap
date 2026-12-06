@@ -20,7 +20,7 @@ As of 2026-12-04. Each phase ends with a hand test by the owner.
 | M0 Repo | Done 2026-12-02: the scaffold, the workflows, the brand, the folders for the framework and the app packs, and the direction in the design |
 | E1 Editor | Built 2026-12-04 in EDGEmap 0.1.0, hand test not run: the map editor on an empty plane, GLB models in the game map's look, markers with a filter, the side bar's views and Properties |
 | E2 Districts and gangs | Built 2026-12-04 in EDGEmap 0.1.0, hand test not run: outlines drawn from above, names, colours, icons, and the gangs of each district |
-| E3 Add to Project | Built 2026-12-04 in EDGEmap 0.2.0, hand tests not run: one button bakes the map into a WolvenKit project (meshes with the game's map materials, the map screen, markers, districts and gangs, the menu entry). Run for real on the Hong Kong models; not in the game yet |
+| E3 Add to Project | Built 2026-12-04 in EDGEmap 0.2.0, hand tests not run: one button bakes the map into a WolvenKit project (meshes with the game's map materials, the map screen, markers, districts and gangs, the menu entry). Run by script inside VS Code on the Hong Kong models (9 of 9 steps). The baked test map is deployed to the development game since 2026-12-05, not run there yet |
 | E4 Maps list | The script half built with E3: the hub's MAP cell becomes MAPS, with a button per installed map. Left: several map mods installed together |
 | The walkable city | Spikes in REDnode's repo: roads, a street-level ground, buildings |
 
