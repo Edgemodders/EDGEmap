@@ -13,7 +13,7 @@ Every test of EDGEmap, with its steps for running again and each run's result. H
 | `npm run typecheck` | The extension's types |
 | `npm run build` | The bundle |
 | `tools\check-scripts.ps1 -Scripts <a baked project's source\resources\r6\scripts\EDGEmap>` | The framework's script and a baked map's, compiled with redscript-cli beside Codeware and with the game's own compiler. By hand, after any change to `framework\scripts\EDGEmap.reds` or `src\bake\script.ts`: one compile error stops every script in the game |
-| `npm test` | Unit tests in `test/` (26: the map file read, checked and changed; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
+| `npm test` | Unit tests in `test/` (32: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
 
 The editor's page was also looked at outside VS Code on 2026-12-04, in a stand-in window fed the Hong Kong models: the plane, the eight models in the game look, markers, districts, a marker placed by a click and a district drawn by clicks. That is not a test of the extension inside VS Code.
 
@@ -132,6 +132,22 @@ Seen on the way, not in the steps:
 The REDcode extra is still unverified: with REDcode on and the parent folder open the view listed Hong Kong, but the folder alone gives the same rows, so the run does not show which source was used.
 
 Still to run: Copy Path in step 7, and the view following REDcode's open project.
+
+### The editor keeps each map's view (EDGEmap 0.2.0, on main)
+
+Editor only: nothing is baked, packed or deployed, and the game is not started. Any saved map with models will do; a scratch copy of `E:\Modding\Cyberpunk 2077\Projects\HongKongEDGEmap` has one. In VS Code with the EDGEmap repo open: F5, **Run EDGEmap**, and open the project's folder.
+
+| Step | Do | Should show |
+|---|---|---|
+| 1 | Open `hongkong.edgemap.json` in the map editor | The map in the default tilted view, from far out (a map never opened on this PC has no kept view) |
+| 2 | Zoom in on the Star Ferry Pier with the wheel, turn the view with a right-button drag, and note the X and Y under the pointer at the window's middle | The view moves as before |
+| 3 | Wait a second, close the map's tab, and open the map again | The same view as at the end of step 2: the same place, distance, tilt and turn. The map's tab shows no unsaved mark at any point |
+| 4 | Press **Top**, close the tab and open the map again | The straight-down view, with Top lit |
+| 5 | Press **Fit**, wait a second, then **Developer: Reload Window**, and open the map again | The fitted view, still straight down |
+| 6 | Open `hongkong.edgemap.json` as text (Reopen Editor With, Text Editor) and search it for `dist` and `pitch` | Neither is in the file: the view is kept on this PC, not in the map |
+| 7 | **File, New File**, EDGEmap's **New Map**, move the view, close it without saving, and make another new map | The new map opens in the default view (a map not saved yet has no kept view) |
+
+Not run yet.
 
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 

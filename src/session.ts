@@ -8,6 +8,7 @@ import {
 } from "./model";
 import { markerType } from "./markerTypes";
 import { ATLAS_CELL, type BakePlan } from "./bake/plan";
+import { rememberView, viewOf } from "./viewState";
 
 export type Mode =
   | { kind: "idle" }
@@ -15,6 +16,8 @@ export type Mode =
   | { kind: "drawDistrict" };
 
 const HIDDEN_KEY = "edgemap.hiddenGroups";
+/** Each map's view in the editor, kept on this PC (viewState.ts). Never in the map file. */
+const VIEWS_KEY = "edgemap.views";
 const PICTURE_TYPES: Record<string, string> = {
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml",
 };
@@ -156,7 +159,17 @@ export class MapSession {
   pageReady(): void {
     this.ready = true;
     this.sentModels.clear();
+    // The view this map was last left in, before the map itself: the page takes it only when it has
+    // none of its own (a tab that was only hidden keeps its own).
+    const file = this.viewFile;
+    const view = file ? viewOf(this.hub.context.globalState.get(VIEWS_KEY), file) : undefined;
+    if (view) this.post({ type: "view", view });
     this.postDoc();
+  }
+
+  /** The file this map's view is kept under; none for a map not saved yet. */
+  private get viewFile(): string | undefined {
+    return this.document.uri.scheme === "file" ? this.document.uri.fsPath : undefined;
   }
 
   postDoc(): void {
@@ -262,6 +275,12 @@ export class MapSession {
       case "remove":
         await this.update((map) => removeItem(map, msg.selection as Selection));
         break;
+      case "view": {
+        const file = this.viewFile;
+        const state = this.hub.context.globalState;
+        if (file) await state.update(VIEWS_KEY, rememberView(state.get(VIEWS_KEY), file, msg.view));
+        break;
+      }
       case "cancelMode":
         this.setMode({ kind: "idle" });
         break;

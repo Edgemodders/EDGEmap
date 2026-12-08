@@ -98,7 +98,18 @@ function applyCamera(): void {
   camera.updateMatrixWorld();
   topButton.classList.toggle("on", rig.top);
   vscode.setState({ rig });
+  tellView();
   needsRender = true;
+}
+
+// The view is kept on this PC for the next time the map is opened: told to the extension a moment
+// after the camera rests, and not before the map has arrived (its kept view comes just before it).
+let mapArrived = false;
+let viewTimer: ReturnType<typeof setTimeout> | undefined;
+function tellView(): void {
+  if (!mapArrived) return;
+  if (viewTimer) clearTimeout(viewTimer);
+  viewTimer = setTimeout(() => send({ type: "view", view: { ...rig } }), 400);
 }
 
 function resize(): void {
@@ -782,7 +793,15 @@ let boundsKey = "";
 window.addEventListener("message", (e) => {
   const msg = e.data as { type: string; [k: string]: any };
   switch (msg.type) {
+    case "view":
+      // The view this map was left in. A page that has its own (a tab shown again) keeps that.
+      if (!saved && !mapArrived) {
+        Object.assign(rig, msg.view);
+        applyCamera();
+      }
+      break;
     case "doc": {
+      mapArrived = true;
       map = msg.map as MapFile;
       pictures = msg.pictures ?? {};
       editing = undefined;
