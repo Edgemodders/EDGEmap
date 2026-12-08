@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
-import { cleanView, readViews, rememberView, viewKey, viewOf } from "../src/viewState";
+import { cleanView, forgetView, readViews, rememberView, viewKey, viewOf } from "../src/viewState";
 
 const view = { x: -11000, y: -140, dist: 900, pitch: 40, yaw: 30, top: false };
 
@@ -49,4 +49,12 @@ test("a bad view changes nothing, and a damaged store reads as what is good in i
   assert.deepEqual(readViews({ a: view, b: 3, c: { x: 1 } }), { a: view });
   assert.deepEqual(readViews([view]), {});
   assert.deepEqual(readViews(null), {});
+});
+
+test("a forgotten map has no view, and the others keep theirs", () => {
+  let store: unknown = rememberView(rememberView({}, "E:\\Maps\\a.edgemap.json", view), "b", view);
+  store = forgetView(store, "e:/maps/A.edgemap.json");
+  assert.equal(viewOf(store, "E:\\Maps\\a.edgemap.json"), undefined);
+  assert.deepEqual(viewOf(store, "b"), view);
+  assert.deepEqual(forgetView(store, "never kept"), store);
 });

@@ -13,7 +13,7 @@ Every test of EDGEmap, with its steps for running again and each run's result. H
 | `npm run typecheck` | The extension's types |
 | `npm run build` | The bundle |
 | `tools\check-scripts.ps1 -Scripts <a baked project's source\resources\r6\scripts\EDGEmap>` | The framework's script and a baked map's, compiled with redscript-cli beside Codeware and with the game's own compiler. By hand, after any change to `framework\scripts\EDGEmap.reds` or `src\bake\script.ts`: one compile error stops every script in the game |
-| `npm test` | Unit tests in `test/` (37: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; where a dragged marker lands under each of the three height rules; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
+| `npm test` | Unit tests in `test/` (38: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; where a dragged marker lands under each of the three height rules; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
 
 The editor's page was also looked at outside VS Code on 2026-12-04, in a stand-in window fed the Hong Kong models: the plane, the eight models in the game look, markers, districts, a marker placed by a click and a district drawn by clicks. That is not a test of the extension inside VS Code.
 
@@ -131,7 +131,12 @@ Seen on the way, not in the steps:
 
 The REDcode extra is still unverified: with REDcode on and the parent folder open the view listed Hong Kong, but the folder alone gives the same rows, so the run does not show which source was used.
 
-Still to run: Copy Path in step 7, and the view following REDcode's open project.
+**The two leftovers, script run on the night of 2026-12-07 (main 74c5e12): both as expected, so every step of this test has now run as expected.**
+
+- Copy Path (step 7), with the clipboard's text saved and put back: it wrote the file's full path, with a lower-case drive letter (`s:\...\hongkong_3dmap_view.ent`).
+- The view follows REDcode's project: yes. REDcode has no Open Project command (its project is the open folder), so the trial opened an empty scratch project `projb` as the folder, with the Hong Kong map from another scratch project in front. With REDcode on (status bar "projb"): "Nothing of EDGEmap's in projb yet: Add to Project puts a map here", also after Refresh. Without REDcode, the same set-up: Hong Kong's rows (the project round the map in front). After REDcode's Close Project: "No project is open."
+
+Seen in that run, not in the steps: showing EDGEmap's side bar when no saved map is open opens an untitled "New Map.edgemap.json" tab (the stray tab of the first run); a closed map's row in Maps reads "hongkong" (the file name), an open one "Hong Kong".
 
 ### The editor keeps each map's view (EDGEmap 0.2.0, on main)
 
@@ -142,12 +147,24 @@ Editor only: nothing is baked, packed or deployed, and the game is not started. 
 | 1 | Open `hongkong.edgemap.json` in the map editor | The map in the default tilted view, from far out (a map never opened on this PC has no kept view) |
 | 2 | Zoom in on the Star Ferry Pier with the wheel, turn the view with a right-button drag, and note the X and Y under the pointer at the window's middle | The view moves as before |
 | 3 | Wait a second, close the map's tab, and open the map again | The same view as at the end of step 2: the same place, distance, tilt and turn. The map's tab shows no unsaved mark at any point |
-| 4 | Press **Top**, close the tab and open the map again | The straight-down view, with Top lit |
+| 4 | Press **Top-down**, close the tab and open the map again | The straight-down view, with Top-down lit |
 | 5 | Press **Fit**, wait a second, then **Developer: Reload Window**, and open the map again | The fitted view, still straight down |
-| 6 | Open `hongkong.edgemap.json` as text (Reopen Editor With, Text Editor) and search it for `dist` and `pitch` | Neither is in the file: the view is kept on this PC, not in the map |
-| 7 | Run **New Map** (the Maps view's title, or the command palette), move the view, close it without saving, and make another new map | The new map opens in the default view (a map not saved yet has no kept view) |
+| 6 | Open `hongkong.edgemap.json` as text (Reopen Editor With, Text Editor) and search it for `"dist"` and `pitch` | Neither is in the file: the view is kept on this PC, not in the map |
+| 7 | Run **New Map** (the Maps view's title, or the command palette) and take the offered name and place; move the view, wait a second and close the tab; run **New Map** again with the same name and place, and confirm writing over the file | Both new maps open in the default view: a new map written over an old file does not take the old file's view |
 
-Not run yet.
+**Script run, night of 2026-12-07, by EDGEweb's session (main 74c5e12, a fresh clone, a fresh profile, a fresh scratch copy): partly run, one fault.** Steps 1 to 6 as expected; step 7 as it was then written (two new maps, each expected in the default view) failed in one case. Typecheck and build clean, unit tests 37 of 37.
+
+| Step | Seen |
+|---|---|
+| 1 | The tilted view from far out (x 275, y -1150, pitch 55, yaw 0, dist 24,856) |
+| 2 | Zoomed and turned; the middle read "X 710   Y -146" |
+| 3 | After a second, a close and a reopen: the same view (x 709.65, y -146.21, dist 1395.27, pitch 33.18, yaw -45.57; the two pictures differ in 3 pixels). The tab never showed the unsaved mark |
+| 4 | Straight down, the button lit. The button reads "Top-down", not "Top" (the step is corrected above) |
+| 5 | After Fit and a reloaded window: the fitted straight-down view (dist 17,085), also after a close and reopen |
+| 6 | No `dist` key and no pitch in the file, byte for byte the source. A plain search for dist does hit the word "districts" (the step now searches for `"dist"`) |
+| 7 | **Fault.** New Map asks for a name and place and writes the file at once, so a new map is a saved one. The first new map: the default view. Its view moved, the tab closed, then another New Map under the same name and place: it opened in the moved view (dist 3,644, pitch 27.7, yaw -57). A third under another name: the default view |
+
+The fault's fix (on main after 74c5e12): New Map drops the view kept for the file it writes (`forgetView`, with a unit test). Step 7 above is rewritten to be that case. **Step 7 waits for its rerun.**
 
 ### A dragged marker's height (EDGEmap 0.2.0, on main)
 
@@ -163,7 +180,19 @@ Editor only. A saved map with models and markers; a scratch copy of the Hong Kon
 | 6 | In Properties set Z to 0, then drag the marker to another empty place | Z stays 0 |
 | 7 | Press Ctrl+Z until the marker is back at step 1's position, and close the map without saving | Nothing saved |
 
-Not run yet.
+**Script run, night of 2026-12-07, by EDGEweb's session (main 74c5e12, the same set-up as the kept view's run): all 7 steps as expected.**
+
+| Step | Seen |
+|---|---|
+| 1 | Star Ferry Pier, Z 10 |
+| 2 | Dropped on a roof: Z 52.71 |
+| 3 | Ctrl+Z: back at 853, -150, 10 |
+| 4 | Dropped on the terrain's hills: Z 311.77 |
+| 5 | Zoomed out, dropped on the empty plane: X -10631.33, Y -157.91, Z still 311.77 |
+| 6 | Z set to 0, dropped on another empty place: Z stays 0 |
+| 7 | Four undos back to 853, -150, 10; the tab not unsaved, closed with no prompt, the file unchanged |
+
+The rule itself is still the owner's to choose (three options, `DROP_HEIGHT` in `src/markerDrop.ts`).
 
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 

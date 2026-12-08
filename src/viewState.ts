@@ -72,3 +72,10 @@ export function rememberView(store: unknown, file: string, view: unknown, most =
   for (const old of keys.slice(0, Math.max(0, keys.length - most))) delete views[old];
   return views;
 }
+
+/** The store without this map's view: a new map written over an old file starts in the default view. */
+export function forgetView(store: unknown, file: string): Record<string, MapView> {
+  const views = readViews(store);
+  delete views[viewKey(file)];
+  return views;
+}

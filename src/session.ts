@@ -8,7 +8,7 @@ import {
 } from "./model";
 import { markerType } from "./markerTypes";
 import { ATLAS_CELL, type BakePlan } from "./bake/plan";
-import { rememberView, viewOf } from "./viewState";
+import { forgetView, rememberView, viewOf } from "./viewState";
 
 export type Mode =
   | { kind: "idle" }
@@ -37,6 +37,11 @@ export class Hub {
   fire(): void {
     void vscode.commands.executeCommand("setContext", "edgemap.hasMap", !!this.active);
     this.changed.fire();
+  }
+
+  /** Drops the view kept for a map file: New Map does, for the file it writes. */
+  async forgetView(file: string): Promise<void> {
+    await this.context.globalState.update(VIEWS_KEY, forgetView(this.context.globalState.get(VIEWS_KEY), file));
   }
 
   setActive(session: MapSession | undefined): void {

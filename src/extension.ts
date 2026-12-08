@@ -115,6 +115,8 @@ export function activate(context: vscode.ExtensionContext): void {
     if (!uri) return;
     const target = uri.path.endsWith(".edgemap.json") ? uri : uri.with({ path: uri.path.replace(/(\.json)?$/, ".edgemap.json") });
     await vscode.workspace.fs.writeFile(target, Buffer.from(serialize(newMap(name.trim())), "utf8"));
+    // Written over an old map's file, the new map must not open in the old one's kept view.
+    if (target.scheme === "file") await hub.forgetView(target.fsPath);
     await maps.scan();
     return openWith(target);
   });
