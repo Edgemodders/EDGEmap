@@ -67,6 +67,11 @@
           "name": "Maps"
         },
         {
+          "id": "edgemap.project",
+          "name": "Project",
+          "visibility": "collapsed"
+        },
+        {
           "id": "edgemap.markers",
           "name": "Markers"
         },
@@ -90,6 +95,11 @@
       {
         "view": "edgemap.maps",
         "contents": "No map is open.\n[Open the Map Editor](command:edgemap.open)\n[New Map](command:edgemap.newMap)\n[Read the docs](command:edgemap.openDocs)"
+      },
+      {
+        "view": "edgemap.project",
+        "contents": "No project is open.\nOpen a mod project's folder (one with a .cpmodproj file), or open the project in REDcode. This view lists what the project holds for EDGEmap: its maps and what Add to Project wrote for them.",
+        "when": "!edgemap.hasProject"
       },
       {
         "view": "edgemap.markers",
@@ -186,8 +196,20 @@
       },
       {
         "command": "edgemap.revealFile",
-        "title": "Show the File in the File Manager",
+        "title": "Reveal in File Explorer",
+        "category": "EDGEmap",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "edgemap.copyPath",
+        "title": "Copy Path",
         "category": "EDGEmap"
+      },
+      {
+        "command": "edgemap.refreshProject",
+        "title": "Refresh the Project View",
+        "category": "EDGEmap",
+        "icon": "$(refresh)"
       },
       {
         "command": "edgemap.select",
@@ -273,6 +295,10 @@
         {
           "command": "edgemap.clearIcon",
           "when": "false"
+        },
+        {
+          "command": "edgemap.copyPath",
+          "when": "false"
         }
       ],
       "view/title": [
@@ -295,6 +321,11 @@
           "command": "edgemap.openDocs",
           "when": "view == edgemap.maps",
           "group": "navigation@4"
+        },
+        {
+          "command": "edgemap.refreshProject",
+          "when": "view == edgemap.project",
+          "group": "navigation"
         },
         {
           "command": "edgemap.addMarker",
@@ -367,6 +398,21 @@
           "command": "edgemap.remove",
           "when": "view == edgemap.gangs && viewItem == gang",
           "group": "inline"
+        },
+        {
+          "command": "edgemap.revealFile",
+          "when": "view == edgemap.project && viewItem =~ /^project(File|Map)$/",
+          "group": "inline"
+        },
+        {
+          "command": "edgemap.revealFile",
+          "when": "view == edgemap.project && viewItem =~ /^project(File|Map)$/",
+          "group": "1_file@1"
+        },
+        {
+          "command": "edgemap.copyPath",
+          "when": "view == edgemap.project && viewItem =~ /^project(File|Map)$/",
+          "group": "1_file@2"
         }
       ]
     }

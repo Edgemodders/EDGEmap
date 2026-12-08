@@ -13,7 +13,7 @@ Every test of EDGEmap, with its steps for running again and each run's result. H
 | `npm run typecheck` | The extension's types |
 | `npm run build` | The bundle |
 | `tools\check-scripts.ps1 -Scripts <a baked project's source\resources\r6\scripts\EDGEmap>` | The framework's script and a baked map's, compiled with redscript-cli beside Codeware and with the game's own compiler. By hand, after any change to `framework\scripts\EDGEmap.reds` or `src\bake\script.ts`: one compile error stops every script in the game |
-| `npm test` | Unit tests in `test/` (22: the map file read, checked and changed; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the manifest against the code; the docs link; every pack's `pack.json`) |
+| `npm test` | Unit tests in `test/` (26: the map file read, checked and changed; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
 
 The editor's page was also looked at outside VS Code on 2026-12-04, in a stand-in window fed the Hong Kong models: the plane, the eight models in the game look, markers, districts, a marker placed by a click and a district drawn by clicks. That is not a test of the extension inside VS Code.
 
@@ -85,6 +85,29 @@ Not run by the owner yet.
 One bake on REDbridge 0.21.0 into a fresh scratch project also finished: 9 mesh files, 935,390 triangles, 38 s. That copy had no icons, so the icon texture import is unverified on 0.21.0. Not pressed: **Open the Project Folder**.
 
 Checked without the editor on 2026-12-04: the same bake run from a command line on this map wrote the same files in 49 s, the meshes' boxes match the Hong Kong meshes proven in the game, the scripts compile with redscript-cli and the game's own compiler (alone, and beside the Hong Kong map's, the Maps test's and REDnode's scripts), and a ready icon sheet imported as a texture with its atlas.
+
+### The Project view (EDGEmap 0.2.0, on main)
+
+Editor only: nothing is baked, packed or deployed, and the game is not started. Needs a baked project to look at: `E:\Modding\Cyberpunk 2077\Projects\HongKongEDGEmap`, or a scratch copy of it (the steps add and delete one small file in it, so a script run uses a copy). In VS Code with the EDGEmap repo open: F5, **Run EDGEmap**.
+
+| Step | Do | Should show |
+|---|---|---|
+| 1 | In the new window, with no folder open, click the EDGEmap icon and open the **Project** view (under Maps; it starts folded) | "No project is open.", with a line on opening a project's folder or opening it in REDcode |
+| 2 | Open the project's folder, and open the Project view again | One row, **Hong Kong**, with a filled map icon and "in the project: 9 mesh files", and a row **Shared by every map** |
+| 3 | Unfold **Hong Kong** | 13 files: the map entity, nine meshes, the map screen, then `EDGEmap.Map_hongkong.reds` (the map's script) and `hongkong.yaml` (the map camera's settings). Each says what it is beside its name. Nothing else of the project is listed |
+| 4 | Unfold **Shared by every map** | `menu.inkmenu` and `EDGEmap.reds`, each with what it is |
+| 5 | Click the **Hong Kong** row | The map opens in the map editor |
+| 6 | Click `EDGEmap.Map_hongkong.reds` | It opens as text. A click on a mesh opens nothing |
+| 7 | Hover a file row and press the folder button; right-click it, **Copy Path**, and paste somewhere | File Explorer opens on that file; the paste is its full path |
+| 8 | In the Explorer, copy `hongkong.edgemap.json` to `second.edgemap.json` in the same folder, open the copy as text, and change its `"id"` to `second` and its `"name"` to `Second` | Within a second or two a row **Second** appears, with an outlined map icon and "not added yet", and nothing to unfold |
+| 9 | Delete `second.edgemap.json` | The row goes |
+| 10 | Press **Refresh** in the view's title | The same rows as after step 4 |
+| 11 | Close the folder (File, Close Folder) and open the view | "No project is open." again |
+
+With REDcode installed, the view follows REDcode's open project instead of the open folder; that is not in these steps.
+
+Not run yet.
+
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 
 The project is packed after the bake (`packed\` holds `HongKongEDGEmap.archive`, the two scripts and the camera settings) and goes in through EDGEdeck. Beside it, in EDGEdeck:

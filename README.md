@@ -28,7 +28,7 @@ Under both is **a map framework** for REDnode: loading and showing maps, reading
 
 | Folder | What |
 |---|---|
-| `src/` | The VS Code extension (`edgemodders.edgemap`): the map editor, the side bar's views, and the bake behind Add to Project (`src/bake/`) |
+| `src/` | The VS Code extension (`edgemodders.edgemap`): the map editor, the side bar's views (the Project view among them: what the open project holds for EDGEmap), and the bake behind Add to Project (`src/bake/`) |
 | `framework/` | The map framework. Its first piece: the game script every baked map shares (`scripts/EDGEmap.reds`) |
 | `packs/` | App packs built on the framework, each with its own version, changelog and Nexus page. `edgemap`, the in-game half, is planned |
 | `test/` | Unit tests, `npm test` |

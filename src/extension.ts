@@ -10,6 +10,13 @@ import { PropertiesView } from "./properties";
 import { Selection, addGang, addModel, newMap, patchItem, removeItem, serialize, setGangInDistrict, slug } from "./model";
 import { MARKER_GROUPS, MARKER_TYPES, markerGroup } from "./markerTypes";
 import { Baker } from "./addToProject";
+import { ProjectView } from "./projectView";
+
+/** The file a Project view row stands for. */
+function fileOf(arg: unknown): string | undefined {
+  const a = arg as { kind?: string; file?: unknown } | undefined;
+  return a && (a.kind === "projectFile" || a.kind === "projectMap") && typeof a.file === "string" ? a.file : undefined;
+}
 
 /** What a command was called on: a row of a view, or a selection sent by a page. */
 function selectionOf(arg: unknown, hub: Hub): Selection | undefined {
@@ -35,6 +42,9 @@ export function activate(context: vscode.ExtensionContext): void {
   const districts = new DistrictsView(hub);
   const gangs = new GangsView(hub);
 
+  const project = new ProjectView(hub);
+  const projectTree = vscode.window.createTreeView("edgemap.project", { treeDataProvider: project });
+  context.subscriptions.push(projectTree);
   const mapsTree = vscode.window.createTreeView("edgemap.maps", { treeDataProvider: maps });
   const markersTree = vscode.window.createTreeView("edgemap.markers", { treeDataProvider: markers, manageCheckboxStateManually: true });
   const districtsTree = vscode.window.createTreeView("edgemap.districts", { treeDataProvider: districts });
@@ -237,7 +247,16 @@ export function activate(context: vscode.ExtensionContext): void {
     await s.update((map) => patchItem(map, sel, { icon: "" }));
   });
 
+  register("edgemap.refreshProject", () => project.refresh());
+
+  register("edgemap.copyPath", (arg?: unknown) => {
+    const file = fileOf(arg);
+    if (file) return vscode.env.clipboard.writeText(file);
+  });
+
   register("edgemap.revealFile", (arg?: unknown) => {
+    const file = fileOf(arg);
+    if (file) return vscode.commands.executeCommand("revealFileInOS", vscode.Uri.file(file));
     const s = hub.active;
     const sel = selectionOf(arg, hub);
     const m = s && sel?.kind === "model" ? s.map.models.find((x) => x.id === sel.id) : undefined;
