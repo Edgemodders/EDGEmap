@@ -106,7 +106,32 @@ Editor only: nothing is baked, packed or deployed, and the game is not started. 
 
 With REDcode installed, the view follows REDcode's open project instead of the open folder; that is not in these steps.
 
-Not run yet.
+**Script run, 2026-12-07 (EDGEweb's session, main 753366c, a fresh clone run as a development path, a scratch copy of HongKongEDGEmap): partly run.** Steps 1 to 6 and 8 to 11 as expected. Step 7 half: the folder button opened File Explorer on `r6\tweaks\EDGEmap` with `hongkong.yaml` selected, and the right-click menu holds Reveal in File Explorer and Copy Path, but **Copy Path was not pressed** (the script does not write the owner's clipboard). Typecheck and build clean, unit tests 26 of 26.
+
+| Step | Seen |
+|---|---|
+| 1 | "No project is open." with the line on opening a project's folder or opening it in REDcode |
+| 2 | Hong Kong, a filled map icon, "in the project: 9 mesh files"; "Shared by every map" |
+| 3 | 13 files, each with what it is; nothing else |
+| 4 | `menu.inkmenu` and `EDGEmap.reds`, each with what it is |
+| 5 | With every tab closed, a click on Hong Kong opened the map editor |
+| 6 | The script opened as text (a preview tab); a click on a mesh opened nothing |
+| 7 | Reveal worked; Copy Path is in the menu, not pressed |
+| 8 | About 2 s after the copy's id and name changed, a row "Second", outlined icon, "not added yet", nothing to unfold |
+| 9 | The row went |
+| 10 | The same 17 rows as after step 4 |
+| 11 | "No project is open." again |
+
+Seen on the way, not in the steps:
+
+- A plain copy of the map file with the same id (`hongkong`) showed no second row until its id changed: two map files with one id share a row, so the second file is not shown. To decide: list both, or mark the row.
+- The Maps view named the copy "second" (its file name) while the Project view said "Second" (the name in the file).
+- With a folder open, the map opened in the editor by itself at the window's start.
+- After Close Folder an unsaved "New Map" tab was open; cause unknown, perhaps the script's keystrokes.
+
+The REDcode extra is still unverified: with REDcode on and the parent folder open the view listed Hong Kong, but the folder alone gives the same rows, so the run does not show which source was used.
+
+Still to run: Copy Path in step 7, and the view following REDcode's open project.
 
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 
