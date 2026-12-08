@@ -164,7 +164,9 @@ Editor only: nothing is baked, packed or deployed, and the game is not started. 
 | 6 | No `dist` key and no pitch in the file, byte for byte the source. A plain search for dist does hit the word "districts" (the step now searches for `"dist"`) |
 | 7 | **Fault.** New Map asks for a name and place and writes the file at once, so a new map is a saved one. The first new map: the default view. Its view moved, the tab closed, then another New Map under the same name and place: it opened in the moved view (dist 3,644, pitch 27.7, yaw -57). A third under another name: the default view |
 
-The fault's fix (on main after 74c5e12): New Map drops the view kept for the file it writes (`forgetView`, with a unit test). Step 7 above is rewritten to be that case. **Step 7 waits for its rerun.**
+The fault's fix (on main after 74c5e12): New Map drops the view kept for the file it writes (`forgetView`, with a unit test). Step 7 above is rewritten to be that case.
+
+**Step 7 rerun by script, night of 2026-12-07 (main 8a5f287, a fresh profile and scratch copy, unit tests 38 of 38): as expected.** The first New Map opened in the default view, with nothing kept for its file. After its view was moved (kept as dist 4233.71, pitch 27.73, yaw -56.97) and its tab closed, New Map again with the same name and place, the overwrite confirmed: the default view (kept after it settled as x 275, y -1150, dist 28877.94, pitch 55, yaw 0). With the first run's steps 1 to 6, all seven steps have run as expected, by script.
 
 ### A dragged marker's height (EDGEmap 0.2.0, on main)
 
