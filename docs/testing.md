@@ -145,7 +145,7 @@ Editor only: nothing is baked, packed or deployed, and the game is not started. 
 | 4 | Press **Top**, close the tab and open the map again | The straight-down view, with Top lit |
 | 5 | Press **Fit**, wait a second, then **Developer: Reload Window**, and open the map again | The fitted view, still straight down |
 | 6 | Open `hongkong.edgemap.json` as text (Reopen Editor With, Text Editor) and search it for `dist` and `pitch` | Neither is in the file: the view is kept on this PC, not in the map |
-| 7 | **File, New File**, EDGEmap's **New Map**, move the view, close it without saving, and make another new map | The new map opens in the default view (a map not saved yet has no kept view) |
+| 7 | Run **New Map** (the Maps view's title, or the command palette), move the view, close it without saving, and make another new map | The new map opens in the default view (a map not saved yet has no kept view) |
 
 Not run yet.
 
