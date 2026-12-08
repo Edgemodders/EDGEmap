@@ -22,4 +22,5 @@ How to keep it (the Edgemodders convention):
 - A map has a place in the world (where its own 0, 0, 0 sits) and a switch for whether V can stand there: on, V's marker shows on the map and a fast travel marker takes V to it.
 - A **Project** view in the side bar, under Maps: what the open mod project holds for EDGEmap, and only that. Each map with its map file and whether it is in the project yet, the files Add to Project wrote for it, and what every map shares (the menu list and the framework's script). A click opens a map or a script; each row has Reveal in File Explorer and Copy Path. The project is REDcode's open one when REDcode is installed, else the one round the open map or folder.
 - The map editor opens each map in the view it was last left in: the same place, distance, tilt and turn, and Top if it was on. The view is kept on this PC, not in the map file.
+- A marker dragged onto a model takes the model's height there; dragged off every model it keeps its own height.
 - Settings: `edgemap.gameDir` and `edgemap.redbridge`, both found by themselves when left empty.

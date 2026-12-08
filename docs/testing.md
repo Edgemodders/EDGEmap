@@ -13,7 +13,7 @@ Every test of EDGEmap, with its steps for running again and each run's result. H
 | `npm run typecheck` | The extension's types |
 | `npm run build` | The bundle |
 | `tools\check-scripts.ps1 -Scripts <a baked project's source\resources\r6\scripts\EDGEmap>` | The framework's script and a baked map's, compiled with redscript-cli beside Codeware and with the game's own compiler. By hand, after any change to `framework\scripts\EDGEmap.reds` or `src\bake\script.ts`: one compile error stops every script in the game |
-| `npm test` | Unit tests in `test/` (32: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
+| `npm test` | Unit tests in `test/` (37: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; where a dragged marker lands under each of the three height rules; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
 
 The editor's page was also looked at outside VS Code on 2026-12-04, in a stand-in window fed the Hong Kong models: the plane, the eight models in the game look, markers, districts, a marker placed by a click and a district drawn by clicks. That is not a test of the extension inside VS Code.
 
@@ -146,6 +146,22 @@ Editor only: nothing is baked, packed or deployed, and the game is not started. 
 | 5 | Press **Fit**, wait a second, then **Developer: Reload Window**, and open the map again | The fitted view, still straight down |
 | 6 | Open `hongkong.edgemap.json` as text (Reopen Editor With, Text Editor) and search it for `dist` and `pitch` | Neither is in the file: the view is kept on this PC, not in the map |
 | 7 | Run **New Map** (the Maps view's title, or the command palette), move the view, close it without saving, and make another new map | The new map opens in the default view (a map not saved yet has no kept view) |
+
+Not run yet.
+
+### A dragged marker's height (EDGEmap 0.2.0, on main)
+
+Editor only. A saved map with models and markers; a scratch copy of the Hong Kong test project has one. The rule under test was chosen on 2026-12-07 by EDGEweb's nightly run in the owner's place, not by the owner: on a model a dropped marker takes the model's height, off any model it keeps its own.
+
+| Step | Do | Should show |
+|---|---|---|
+| 1 | Open `hongkong.edgemap.json` in the map editor, select the **Star Ferry Pier** marker and read its Z in Properties | A Z above 0 (it stands on the terrain) |
+| 2 | Drag the marker onto the roof of a tall building and let go | Its Z in Properties is the roof's height, well above step 1's |
+| 3 | Press Ctrl+Z | The marker is back, with step 1's position |
+| 4 | Drag the marker onto another part of the terrain model | Its Z is the terrain's height there |
+| 5 | Zoom out and drag the marker off every model, onto the empty plane beyond the city | X and Y change; Z is still step 4's value, not 0 |
+| 6 | In Properties set Z to 0, then drag the marker to another empty place | Z stays 0 |
+| 7 | Press Ctrl+Z until the marker is back at step 1's position, and close the map without saving | Nothing saved |
 
 Not run yet.
 

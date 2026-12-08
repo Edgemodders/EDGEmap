@@ -5,6 +5,7 @@
 //
 // The scene uses the game's axes: x east, y north, z up, in metres.
 import * as THREE from "three";
+import { DROP_HEIGHT, dropPosition } from "../markerDrop";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
@@ -346,13 +347,17 @@ function groundAt(clientX: number, clientY: number, z = 0): THREE.Vector3 | unde
   return hit ?? undefined;
 }
 
-/** Where the pointer meets the model, else the ground. */
-function surfaceAt(clientX: number, clientY: number): THREE.Vector3 | undefined {
+/** Where the pointer meets a model, if it does. */
+function modelAt(clientX: number, clientY: number): THREE.Vector3 | undefined {
   setRay(clientX, clientY);
   const meshes: THREE.Mesh[] = [];
   for (const l of loaded.values()) meshes.push(...l.meshes);
-  const hit = raycaster.intersectObjects(meshes, false)[0];
-  return hit?.point ?? groundAt(clientX, clientY);
+  return raycaster.intersectObjects(meshes, false)[0]?.point;
+}
+
+/** Where the pointer meets the model, else the ground. */
+function surfaceAt(clientX: number, clientY: number): THREE.Vector3 | undefined {
+  return modelAt(clientX, clientY) ?? groundAt(clientX, clientY);
 }
 
 function toScreen(x: number, y: number, z: number): { x: number; y: number; shown: boolean } {
@@ -437,8 +442,9 @@ function onMarkerDown(e: PointerEvent): void {
     const d = dragMarker;
     dragMarker = undefined;
     if (!d?.moved) return;
-    const p = surfaceAt(ev.clientX, ev.clientY);
-    if (p) send({ type: "moveMarker", id: d.id, position: [p.x, p.y, p.z] });
+    // The height it lands at is markerDrop.ts's rule.
+    const position = dropPosition(DROP_HEIGHT, d.position[2], modelAt(ev.clientX, ev.clientY), (z) => groundAt(ev.clientX, ev.clientY, z));
+    if (position) send({ type: "moveMarker", id: d.id, position });
     needsRender = true;
   };
   el.addEventListener("pointermove", move);

@@ -115,7 +115,7 @@ Open from the script runs of 2026-12-04 (docs/testing.md), none decided:
 | Seen | Question |
 |---|---|
 | The map file stores each icon as a full path | Store icons relative to the map file, so a map moved to another PC keeps them? |
-| A dragged marker takes the height of the model under the pointer, and 0 where there is none | Should a drag keep the marker's height? |
+| A dragged marker takes the height of the model under the pointer, and 0 where there is none | Changed on 2026-12-07, for now: on a model it takes the model's height, off any model it keeps its own. Chosen by EDGEweb's nightly run in the owner's place, so still the owner's to decide between three: as it was, always keep its own height, or this one. One constant, `DROP_HEIGHT` in `src/markerDrop.ts` |
 | A reopened map starts in the default tilted view | Built on 2026-12-07: the view is kept per map on this PC (VS Code's own storage, the last 50 maps), not in the map file, so looking round never changes the file |
 | No progress note was seen for the scripts step of the bake | Likely too brief to see; hold it a moment longer? |
 
