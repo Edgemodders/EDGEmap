@@ -110,12 +110,12 @@ The first release of the tool, asked for by the owner on 2026-12-04. It is separ
 | E4 Maps list | The hub's **Maps** button listing every installed map | Its script half is built with E3 (the framework's script). What is left: several map mods installed together |
 | E5 First release | Docs, pictures, the Nexus page, the release | Planned |
 
-Open from the script runs of 2026-12-04 (docs/testing.md), none decided:
+Open from the script runs of 2026-12-04 and 2026-12-07 (docs/testing.md); only the marker's height is decided:
 
 | Seen | Question |
 |---|---|
 | The map file stores each icon as a full path | Store icons relative to the map file, so a map moved to another PC keeps them? |
-| A dragged marker takes the height of the model under the pointer, and 0 where there is none | Changed on 2026-12-07, for now: on a model it takes the model's height, off any model it keeps its own. Chosen by EDGEweb's nightly run in the owner's place, so still the owner's to decide between three: as it was, always keep its own height, or this one. One constant, `DROP_HEIGHT` in `src/markerDrop.ts` |
+| A dragged marker takes the height of the model under the pointer, and 0 where there is none | Decided: on a model it takes the model's height, off any model it keeps its own (`DROP_HEIGHT` `surfaceElseKeep` in `src/markerDrop.ts`, 74c5e12). Chosen by EDGEweb's nightly run on 2026-12-07 and confirmed by the owner on 2026-12-08 ("Go with recommendations here") |
 | A reopened map starts in the default tilted view | Built on 2026-12-07: the view is kept per map on this PC (VS Code's own storage, the last 50 maps), not in the map file, so looking round never changes the file |
 | No progress note was seen for the scripts step of the bake | Likely too brief to see; hold it a moment longer? |
 
