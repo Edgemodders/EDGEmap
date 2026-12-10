@@ -1,0 +1,36 @@
+{
+  "name": "@edgemodders/edgemap-mcp",
+  "version": "0.2.0",
+  "description": "EDGEmap's MCP server for AI assistants: read and change city maps for the video game Cyberpunk 2077, draw their district and gang icons, and bake a map into a mod project.",
+  "license": "MIT",
+  "author": "Edgemodders",
+  "homepage": "https://edgemodders.github.io/EDGEmap/",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "cyberpunk 2077",
+    "video game",
+    "game modding",
+    "maps"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Edgemodders/EDGEmap.git",
+    "directory": "packages/edgemap-mcp"
+  },
+  "bin": {
+    "edgemap-mcp": "dist/server.cjs"
+  },
+  "files": [
+    "dist/server.cjs",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.txt"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

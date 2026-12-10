@@ -447,6 +447,8 @@
     "release:notes": "node tools/release-notes.mjs"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "@resvg/resvg-wasm": "2.6.2",
     "@types/node": "^24.0.0",
     "@types/three": "^0.170.0",
     "@types/vscode": "1.90.0",
@@ -454,6 +456,7 @@
     "esbuild": "^0.28.2",
     "ovsx": "^1.3.0",
     "three": "^0.170.0",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "zod": "4.6.7"
   }
 }

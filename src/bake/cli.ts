@@ -2,14 +2,16 @@
 //
 //   node dist-test/bake-cli.cjs <map.edgemap.json> <project folder> [--game <folder>] [--bridge <REDbridge.exe>] [--atlas <sheet.png>]
 //
-// The editor draws the icon sheet itself; here `--atlas` gives one ready made (its cells as
-// plan.ts lays them out), and without it the map is baked with no icons.
+// The editor draws the icon sheet itself; here it is drawn by src/atlas.ts, the same picture,
+// unless `--atlas` gives one ready made (its cells as plan.ts lays them out).
 import * as fs from "node:fs";
 import * as path from "node:path";
 import frameworkScript from "../../framework/scripts/EDGEmap.reds";
 import { parseMap } from "../model";
 import { BridgeClient, findBridge, findGame } from "../bridge";
 import { bake, newProject } from "./bake";
+import { ATLAS_CELL } from "./plan";
+import { drawSheet } from "../atlas";
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
@@ -41,7 +43,14 @@ async function main(): Promise<number> {
       project: path.resolve(project),
       bridge,
       frameworkScript,
-      atlas: async () => (atlas ? fs.readFileSync(atlas) : undefined),
+      atlas: async (plan) => {
+        if (atlas) return fs.readFileSync(atlas);
+        if (!plan.parts.length) return undefined;
+        const folder = path.dirname(path.resolve(mapFile));
+        const { png, skipped } = await drawSheet(plan.sheet, ATLAS_CELL, plan.parts.map((p) => ({ column: p.column, row: p.row, file: path.isAbsolute(p.icon) ? p.icon : path.join(folder, p.icon) })));
+        for (const f of skipped) console.log(`warning: an icon was not drawn: ${f}`);
+        return png;
+      },
       progress: (text) => console.log(`  ${text}`),
     });
     for (const m of result.meshes) console.log(`mesh ${m.name}: ${m.kind}, ${m.submeshes} submeshes, ${m.triangles} triangles`);

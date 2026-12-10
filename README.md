@@ -30,6 +30,7 @@ Under both is **a map framework** for REDnode: loading and showing maps, reading
 |---|---|
 | `src/` | The VS Code extension (`edgemodders.edgemap`): the map editor, the side bar's views (the Project view among them: what the open project holds for EDGEmap), and the bake behind Add to Project (`src/bake/`) |
 | `framework/` | The map framework. Its first piece: the game script every baked map shares (`scripts/EDGEmap.reds`) |
+| `packages/edgemap-mcp/` | The MCP server for AI assistants: read and change maps, draw icons, bake (its own README). Not on npm yet |
 | `packs/` | App packs built on the framework, each with its own version, changelog and Nexus page. `edgemap`, the in-game half, is planned |
 | `test/` | Unit tests, `npm test` |
 | `docs/` | The docs site, published at https://edgemodders.github.io/EDGEmap/ |
