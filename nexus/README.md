@@ -10,7 +10,7 @@ The source of EDGEmap's Nexus Mods page lives here, so updates are edits in the 
 
 ## The page
 
-**The owner made the page on 2026-12-10; its number is not in `nexus.json` yet.** Put it in as `"page"` and run `npm run nexus:pull`. Until then the Release workflow's **Update Nexus Mods** box stops with a message saying so.
+**The page is mod 41085**, made by the owner on 2026-12-10 and pulled the same day (`npm run nexus:pull`). The live description was Nexus's empty template, so `description.bbcode` here keeps the draft. Nothing has been pushed.
 
 From the first release on, that box uploads each release: the zip as the main file (the first one on a new page, then a new version with the old one archived), the version's changelog, and `description.bbcode`. It stops first if the description was edited on Nexus since the last pull: then `npm run nexus:pull`, merge with `git diff nexus/`, commit, and run it again.
 
