@@ -94,7 +94,7 @@
     "viewsWelcome": [
       {
         "view": "edgemap.maps",
-        "contents": "No map is open.\n[Open the Map Editor](command:edgemap.open)\n[New Map](command:edgemap.newMap)\n[Read the docs](command:edgemap.openDocs)"
+        "contents": "No map is open.\n[Open the Map Editor](command:edgemap.open)\n[New Map](command:edgemap.newMap)\n[Open the Hong Kong Starter](command:edgemap.openStarter)\nThe starter is a finished map, fetched as a project you can change.\n[Read the docs](command:edgemap.openDocs)"
       },
       {
         "view": "edgemap.project",
@@ -217,6 +217,12 @@
         "category": "EDGEmap"
       },
       {
+        "command": "edgemap.openStarter",
+        "title": "Open the Hong Kong Starter",
+        "category": "EDGEmap",
+        "icon": "$(cloud-download)"
+      },
+      {
         "command": "edgemap.openDocs",
         "title": "Open the Docs",
         "category": "EDGEmap",
@@ -243,6 +249,12 @@
           "default": "",
           "scope": "machine",
           "markdownDescription": "A `REDbridge.exe` to use. Empty: the newest one REDcode, EDGEdeck or REDnode fetched."
+        },
+        "edgemap.starter": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Where **Open the Hong Kong Starter** takes the starter from: an `https` address of a zip, or a zip file on this PC. Empty: the Hong Kong mod's newest release on GitHub."
         }
       }
     },
@@ -321,6 +333,11 @@
           "command": "edgemap.openDocs",
           "when": "view == edgemap.maps",
           "group": "navigation@4"
+        },
+        {
+          "command": "edgemap.openStarter",
+          "when": "view == edgemap.maps",
+          "group": "1_starter"
         },
         {
           "command": "edgemap.refreshProject",

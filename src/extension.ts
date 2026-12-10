@@ -11,6 +11,7 @@ import { Selection, addGang, addModel, newMap, patchItem, removeItem, serialize,
 import { MARKER_GROUPS, MARKER_TYPES, markerGroup } from "./markerTypes";
 import { Baker } from "./addToProject";
 import { ProjectView } from "./projectView";
+import { openStarter } from "./starter";
 
 /** The file a Project view row stands for. */
 function fileOf(arg: unknown): string | undefined {
@@ -94,6 +95,14 @@ export function activate(context: vscode.ExtensionContext): void {
     if (hub.active) return hub.active.panel.reveal();
     const files = await maps.scan();
     if (files.length) return openWith(files[0]);
+    // A first run has nothing to look at: say once that a finished map can be fetched.
+    if (!context.globalState.get<boolean>("edgemap.starterHinted")) {
+      void context.globalState.update("edgemap.starterHinted", true);
+      const fetch = "Open the Hong Kong Starter";
+      void vscode.window
+        .showInformationMessage("New to EDGEmap? The Hong Kong starter is a finished map to look round and change: its models, markers, districts and gangs. It is a download of about 35 MB.", fetch)
+        .then((answer) => (answer === fetch ? vscode.commands.executeCommand("edgemap.openStarter") : undefined));
+    }
     // No map yet: an empty one, the size of the game's map, saved when the modder chooses.
     try {
       return await openWith(vscode.Uri.from({ scheme: "untitled", path: "New Map.edgemap.json" }));
@@ -128,6 +137,11 @@ export function activate(context: vscode.ExtensionContext): void {
       uri = picked[0];
     }
     return openWith(uri);
+  });
+
+  register("edgemap.openStarter", async () => {
+    await openStarter(openWith);
+    await maps.scan();
   });
 
   register("edgemap.select", (selection: Selection) => hub.active?.select(selection, { focus: true }));

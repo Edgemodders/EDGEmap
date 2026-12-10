@@ -196,6 +196,24 @@ Editor only. A saved map with models and markers; a scratch copy of the Hong Kon
 
 The rule itself is still the owner's to choose (three options, `DROP_HEIGHT` in `src/markerDrop.ts`).
 
+### The Hong Kong starter (EDGEmap 0.2.0, on main)
+
+**Open the Hong Kong Starter** fetches a finished map's project and opens it. Until the Hong Kong mod has a release, step 1 points EDGEmap at the zip built on this PC (`node tools/build.mjs` in the HongKong repo writes `out\HongKong-starter.zip`).
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | In Settings, set **EDGEmap: Starter** to the full path of `HongKong\out\HongKong-starter.zip` | |
+| 2 | With no folder open, open EDGEmap from the activity bar | An empty map opens, and once only a message offers **Open the Hong Kong Starter** |
+| 3 | Click it, and pick an empty folder | A progress note, then a `HongKong` folder there, and the map opens: buildings, roads, terrain and water, five districts with their badges, three gangs |
+| 4 | Read the message that follows and click **Open the Project Folder** | The folder opens; the Project view lists the map as not in the project yet |
+| 5 | Run **EDGEmap: Open the Hong Kong Starter** again and pick the same place | A message says the folder holds a map already; nothing is fetched and the map opens |
+| 6 | Clear the setting and run the command once more, picking another empty folder | Before the mod's first release: a message says the starter is not out yet, and the folder picked is left empty. After it: the starter is fetched from GitHub (about 35 MB) |
+| 7 | Look: with the starter's map open, does it look like the Hong Kong map you know from the test project? | Yes |
+
+Checked without the editor on 2026-12-10: the zip reader's unit tests (`test/starter.test.ts`), and a script that unpacked the built starter (20 files, every model and icon the map names present), fetched a release file through GitHub's redirect, and got "not out yet" from the starter's address. The command itself, its messages and the side bar's links are not run yet.
+
+Not run yet.
+
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 
 The project is packed after the bake (`packed\` holds `HongKongEDGEmap.archive`, the two scripts and the camera settings) and goes in through EDGEdeck. Beside it, in EDGEdeck:
