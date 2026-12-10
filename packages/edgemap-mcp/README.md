@@ -28,8 +28,8 @@ Any other MCP client runs the server over stdio.
 
 | Option | Variable | What it sets |
 |---|---|---|
-| `--folder <folder>` | `EDGEMAP_FOLDER` | Where relative paths start and where `map_find` looks. Default: the folder the server runs in |
-| `--game <folder>` | `EDGEMAP_GAME_PATH` | The game. Default: the usual Steam and GOG places |
+| `--folder <folder>` | `EDGEMAP_FOLDER` | Where relative paths start and where `map_find` looks. Default: the client's first root when it offers roots, else the folder the server runs in |
+| `--game <folder>` | `EDGEMAP_GAME_PATH` | The game. Default: EDGEmap's, REDcode's or EDGEdeck's setting in VS Code, then the usual Steam, GOG and Epic places |
 | `--bridge <REDbridge.exe>` | `REDBRIDGE_EXE` | REDbridge. Default: the newest copy REDcode, EDGEdeck or REDnode fetched |
 
 ## Tools

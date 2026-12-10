@@ -3,16 +3,19 @@
 //
 //   edgemap-mcp [--folder <folder>] [--game <Cyberpunk 2077 folder>] [--bridge <REDbridge.exe>]
 //
-// Options win, then the variables EDGEMAP_FOLDER, EDGEMAP_GAME_PATH and REDBRIDGE_EXE; then the
-// folder the server runs in, the usual Steam and GOG places, and the newest REDbridge that REDcode,
-// EDGEdeck or REDnode fetched. Only map_bake needs the game and REDbridge; it starts REDbridge for
+// Options win, then the variables EDGEMAP_FOLDER, EDGEMAP_GAME_PATH and REDBRIDGE_EXE. Then: for
+// the folder, the client's first root when it offers roots (a client may start the server somewhere
+// else than the user's project), else the folder the server runs in; for the game, EDGEmap's,
+// REDcode's or EDGEdeck's setting in VS Code, else the usual Steam, GOG and Epic places; for
+// REDbridge, the newest that REDcode, EDGEdeck or REDnode fetched. Only map_bake needs the game and REDbridge; it starts REDbridge for
 // the bake and stops it after. stdout is the MCP channel; logs go to stderr. The tool logic is in
 // EDGEmap's src/mapTools.ts.
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { RootsListChangedNotificationSchema, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import frameworkScript from "../../../framework/scripts/EDGEmap.reds";
 import { BridgeClient, findBridge, findGame } from "../../../src/bridge";
@@ -28,8 +31,9 @@ const arg = (name: string) => {
 };
 const env = (name: string) => (process.env[name]?.trim() ? process.env[name]!.trim() : undefined);
 
+const givenFolder = arg("--folder") ?? env("EDGEMAP_FOLDER");
 const host: ToolHost = {
-  folder: path.resolve(arg("--folder") ?? env("EDGEMAP_FOLDER") ?? process.cwd()),
+  folder: path.resolve(givenFolder ?? process.cwd()),
   frameworkScript,
   openBridge: async () => {
     const game = findGame(arg("--game") ?? env("EDGEMAP_GAME_PATH"));
@@ -215,6 +219,22 @@ server.registerTool(
   },
   run((a: Parameters<typeof bakeMap>[1]) => bakeMap(host, a)),
 );
+
+// With no folder given, the client's first root is where relative paths start.
+async function takeRoot(): Promise<void> {
+  if (givenFolder || !server.server.getClientCapabilities()?.roots) return;
+  try {
+    const { roots } = await server.server.listRoots();
+    const first = roots.find((r) => r.uri.startsWith("file:"));
+    if (!first) return;
+    host.folder = fileURLToPath(first.uri);
+    log(`folder ${host.folder} (the client's root)`);
+  } catch (e) {
+    log(`the client's roots were not read: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+server.server.oninitialized = () => void takeRoot();
+server.server.setNotificationHandler(RootsListChangedNotificationSchema, () => takeRoot());
 
 server.connect(new StdioServerTransport()).then(
   () => log(`ready (EDGEmap ${__VERSION__}); folder ${host.folder}`),

@@ -170,11 +170,43 @@ export function isGameFolder(dir: string | undefined): dir is string {
   return !!dir && fs.existsSync(path.join(dir, "bin", "x64", "Cyberpunk2077.exe"));
 }
 
-/** The game folder: the setting, else the usual Steam and GOG places. */
-export function findGame(setting?: string): string | undefined {
+/**
+ * A text setting from VS Code's user settings file (comments and trailing commas do not matter:
+ * the value is found by its key), in VS Code, Insiders or VSCodium, whichever has it first.
+ */
+export function userSetting(key: string, appData = process.env.APPDATA ?? ""): string | undefined {
+  for (const code of ["Code", "Code - Insiders", "VSCodium"]) {
+    let text: string;
+    try {
+      text = fs.readFileSync(path.join(appData, code, "User", "settings.json"), "utf8");
+    } catch {
+      continue;
+    }
+    const m = text.match(new RegExp(`"${key.replace(/\./g, "\\.")}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`));
+    if (!m) continue;
+    try {
+      const value = String(JSON.parse(`"${m[1]}"`)).trim();
+      if (value) return value;
+    } catch {
+      // not a string after all
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The game folder: the one given, else EDGEmap's, REDcode's or EDGEdeck's setting in VS Code, else
+ * the usual Steam, GOG and Epic places.
+ */
+export function findGame(setting?: string, appData = process.env.APPDATA ?? ""): string | undefined {
   if (isGameFolder(setting)) return setting;
+  for (const key of ["edgemap.gameDir", "redcode.gamePath", "edgedeck.gamePath"]) {
+    const dir = userSetting(key, appData);
+    if (isGameFolder(dir)) return dir;
+  }
   const guesses: string[] = [];
   for (const drive of "CDEFGHIJKL") {
+    guesses.push(`${drive}:\\Program Files\\Epic Games\\Cyberpunk2077`, `${drive}:\\Epic Games\\Cyberpunk2077`);
     guesses.push(`${drive}:\\SteamLibrary\\steamapps\\common\\Cyberpunk 2077`, `${drive}:\\Program Files (x86)\\Steam\\steamapps\\common\\Cyberpunk 2077`, `${drive}:\\GOG Games\\Cyberpunk 2077`, `${drive}:\\Games\\Cyberpunk 2077`);
   }
   return guesses.find(isGameFolder);
