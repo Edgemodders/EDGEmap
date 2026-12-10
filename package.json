@@ -1,7 +1,7 @@
 {
   "name": "edgemap",
   "displayName": "EDGEmap",
-  "description": "Map making for Cyberpunk 2077: lay roads and place buildings on a city map, bake it, and deploy it as a map and a place to play. In early development.",
+  "description": "Map making for Cyberpunk 2077: make a new city map from models, markers, districts and gangs, and bake it into a mod. In early development.",
   "version": "0.2.0",
   "publisher": "edgemodders",
   "preview": true,
