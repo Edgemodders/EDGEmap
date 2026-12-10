@@ -216,6 +216,8 @@ Not run yet.
 
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 
+Since 2026-12-10 the baked Hong Kong map in the dev PC's game is the Hong Kong mod's own build (EDGEdeck mod `hong-kong-0-0-1-player-mod-test-1`, with the icons, the ground check and its own ground and city), and the mods this test names (`hongkong` over `hong-kong-map-17`) are off. The steps below still hold for it; the Hong Kong repo's `docs/testing.md` has the same run with the walkable city's steps added, so one sitting covers both.
+
 The project is packed after the bake (`packed\` holds `HongKongEDGEmap.archive`, the two scripts and the camera settings) and goes in through EDGEdeck. Beside it, in EDGEdeck:
 
 | Mod | Set |
