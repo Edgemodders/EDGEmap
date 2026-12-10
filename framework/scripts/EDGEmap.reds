@@ -71,6 +71,9 @@ public class EDGEmapDef extends IScriptable {
   // True when V can stand in the place the map shows: V's marker shows on it while V is there,
   // and a click on one of its fast travel markers takes V to it.
   public let travel: Bool;
+  // Set when the ground V stands on is spawned by a mod while the game runs: the tag that mod
+  // gives it in Codeware's dynamic entity system. Travel in then waits for it. None: no check.
+  public let groundTag: CName;
   public let pins: array<ref<EDGEmapPin>>;
   public let districts: array<ref<EDGEmapDistrict>>;
 
@@ -402,6 +405,10 @@ private let edgemapPinIds: array<NewMappinID>;
 @addField(WorldMapMenuGameController)
 private let edgemapTravelling: Bool;
 
+// The message shown when a map's ground is not in the world: kept, or the game closes it.
+@addField(WorldMapMenuGameController)
+private let edgemapNotice: ref<inkGameNotificationToken>;
+
 @wrapMethod(WorldMapMenuGameController)
 protected cb func OnInitialize() -> Bool {
   let result = wrappedMethod();
@@ -570,7 +577,8 @@ protected cb func OnMapNavigationDelay(evt: ref<MapNavigationDelay>) -> Bool {
 
 // Fast travel in: on such a map's screen, a click on one of its fast travel markers takes V to it
 // and closes the map. A plain teleport, with no loading screen: the ground there must exist, or V
-// falls and the game puts V back.
+// falls and the game puts V back. So a map whose ground a mod spawns names its tag, and without
+// anything of that tag in the world the click shows a message and V stays.
 @addMethod(WorldMapMenuGameController)
 private final func EDGEmapTryTravel(map: ref<EDGEmapDef>) -> Bool {
   if !map.travel || this.edgemapTravelling || !IsDefined(this.selectedMappin) || !IsDefined(this.m_player) {
@@ -582,6 +590,11 @@ private final func EDGEmapTryTravel(map: ref<EDGEmapDef>) -> Bool {
   };
   if NotEquals(this.selectedMappin.GetMappinVariant(), gamedataMappinVariant.FastTravelVariant) {
     return false;
+  };
+  if NotEquals(map.groundTag, n"None") && !GameInstance.GetDynamicEntitySystem().IsPopulated(map.groundTag) {
+    this.edgemapNotice = GenericMessageNotification.Show(this, map.name, "This place is not in the world yet, so there is nothing to stand on. It is placed a few seconds after a save loads, by the map's own mod: check that the mod and what it needs are installed and switched on.");
+    this.m_audioSystem.Play(n"ui_menu_item_crafting_failed");
+    return true;
   };
   this.edgemapTravelling = true;
   let to = pin.GetWorldPosition();

@@ -95,6 +95,7 @@ The first release of the tool, asked for by the owner on 2026-12-04. It is separ
 | `bounds` | The ground the map covers; a new map takes the game map's (x -5,500 to 6,050, y -7,300 to 5,000) |
 | `origin` | Where the map's own 0, 0, 0 sits in the game world. Everything else is in the map's own coordinates; Add to Project moves it all by this. 0, 0, 0 when left out |
 | `travel` | True when V can stand in the place the map shows: V's marker shows on it, and its fast travel markers take V in. False when left out |
+| `spawnedGround` | True when the ground V stands on is spawned by a mod while the game runs, not part of the game world: a fast travel marker then takes V in only once something tagged `edgemap_<id>_ground` (Codeware's dynamic entity system) is in the world, and shows a message otherwise. False when left out |
 | `models` | GLB files: `file`, `kind` (`auto`, `buildings`, `roads`, `paths`, `terrain`, `water`), `position`, `rotation`, `scale` |
 | `markers` | `id`, `type`, `name`, `description`, `position` |
 | `districts` | `id`, `name`, `color`, `icon`, `outline` (points seen from above), `gangs` (ids) |

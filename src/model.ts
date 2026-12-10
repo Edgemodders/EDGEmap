@@ -64,6 +64,12 @@ export interface MapFile {
   origin: Vec3;
   /** True when V can stand in the place the map shows: V's marker shows there, and fast travel markers take V in. */
   travel: boolean;
+  /**
+   * True when the ground V stands on is spawned by a mod while the game runs (not baked into the
+   * world): a fast travel marker then takes V in only once something tagged `groundTag(id)` is in
+   * the world, and says so otherwise, so V never falls through an empty place.
+   */
+  spawnedGround: boolean;
   models: MapModel[];
   markers: Marker[];
   districts: District[];
@@ -94,11 +100,20 @@ export function newMap(name = "New Map"): MapFile {
     bounds: { min: [...GAME_MAP_BOUNDS.min], max: [...GAME_MAP_BOUNDS.max] },
     origin: [0, 0, 0],
     travel: false,
+    spawnedGround: false,
     models: [],
     markers: [],
     districts: [],
     gangs: [],
   };
+}
+
+/**
+ * The tag a mod gives the ground it spawns for a map (through Codeware's dynamic entity system),
+ * which the map's travel looks for when the map file says `spawnedGround`.
+ */
+export function groundTag(id: string): string {
+  return `edgemap_${id}_ground`;
 }
 
 export function serialize(map: MapFile): string {
@@ -166,6 +181,8 @@ export function parseMap(text: string): { map?: MapFile; error?: string } {
     const origin = (r.origin === undefined ? [0, 0, 0] : vec(r.origin, 3, "origin")) as Vec3;
     if (r.travel !== undefined && typeof r.travel !== "boolean") throw new Bad("travel must be true or false");
     const travel = r.travel === true;
+    if (r.spawnedGround !== undefined && typeof r.spawnedGround !== "boolean") throw new Bad("spawnedGround must be true or false");
+    const spawnedGround = r.spawnedGround === true;
     const models = list(r.models, "models").map((v, i) => {
       const m = obj(v, `models[${i}]`);
       const kind = str(m.kind, `models[${i}].kind`, "auto") as ModelKind;
@@ -217,7 +234,7 @@ export function parseMap(text: string): { map?: MapFile; error?: string } {
     unique(gangs.map((g) => g.id), "gangs");
     unique(districts.map((d) => d.id), "districts");
     return {
-      map: { format: 1, id: slug(str(r.id, "id", slug(name))), name, bounds: { min, max }, origin, travel, models, markers, districts, gangs },
+      map: { format: 1, id: slug(str(r.id, "id", slug(name))), name, bounds: { min, max }, origin, travel, spawnedGround, models, markers, districts, gangs },
     };
   } catch (e) {
     if (e instanceof Bad) return { error: e.message };

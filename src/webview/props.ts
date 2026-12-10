@@ -96,6 +96,15 @@ function travelRow(travel: boolean): HTMLElement {
   );
 }
 
+function groundRow(map: MapFile): HTMLElement {
+  const box = el("input", { type: "checkbox", checked: map.spawnedGround, disabled: !map.travel });
+  box.addEventListener("change", () => patch({ spawnedGround: box.checked }));
+  return el("div", {},
+    el("div", { class: "checks" }, el("label", {}, box, "The ground is spawned by a mod")),
+    el("div", { class: "hint" }, `On: a fast travel marker takes V in only once the ground is in the world, and shows a message otherwise, so V never falls through an empty place. The mod that spawns the ground gives it the tag edgemap_${map.id}_ground. Leave it off when the ground is part of the game world itself.`),
+  );
+}
+
 function addToProject(): HTMLElement {
   const b = el("button", {}, "Add to Project");
   b.addEventListener("click", () => send({ type: "command", command: "edgemap.addToProject", args: [] }));
@@ -113,6 +122,7 @@ function mapSheet(map: MapFile): HTMLElement[] {
     numbers("Place in the world", "origin", map.origin, ["X", "Y", "Z"]),
     el("div", { class: "hint" }, "Where the map's own 0, 0, 0 sits in the game world. Add to Project moves the whole map by it. 0, 0, 0 lays the map over Night City's place."),
     travelRow(map.travel),
+    groundRow(map),
     addToProject(),
     el("div", { class: "hint" }, `${map.models.length} model(s), ${map.markers.length} marker(s), ${map.districts.length} district(s), ${map.gangs.length} gang(s).`),
   ];

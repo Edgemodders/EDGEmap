@@ -56,6 +56,7 @@ export function mapScript(map: MapFile, plan: BakePlan): string {
   L.push(`  map.openY = ${redFloat(plan.open[1])};`);
   L.push(`  map.openZ = ${redFloat(plan.open[2])};`);
   L.push(`  map.travel = ${plan.travel ? "true" : "false"};`);
+  if (plan.groundTag) L.push(`  map.groundTag = n"${plan.groundTag}";`);
   if (map.markers.length) {
     L.push("  let pin: ref<EDGEmapPin>;");
     for (const m of map.markers) {

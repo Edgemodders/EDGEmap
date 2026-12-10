@@ -2,6 +2,7 @@
 // districts each district borrows, the icon atlas's parts, and what cannot be baked. Pure, so the
 // tests read it without REDbridge or the game.
 import type { District, MapFile, Vec2, Vec3 } from "../model";
+import { groundTag } from "../model";
 import { MARKER_TYPES } from "../markerTypes";
 
 /**
@@ -40,6 +41,8 @@ export interface BakePlan {
   atlasTexture: string;
   origin: Vec3;
   travel: boolean;
+  /** The tag of the spawned ground travel waits for, or "" for no check. */
+  groundTag: string;
   /** Where the map opens with V elsewhere, in its own coordinates. */
   open: Vec3;
   districts: { district: District; slot: string; outline: Vec2[]; icon: string }[];
@@ -130,6 +133,7 @@ export function planBake(map: MapFile): BakePlan {
     atlasTexture: `${dir}${id}_icons.xbm`,
     origin: map.origin,
     travel: map.travel,
+    groundTag: map.travel && map.spawnedGround ? groundTag(id) : "",
     open,
     districts,
     gangIcons,

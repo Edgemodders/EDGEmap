@@ -33,6 +33,9 @@ test("a map file keeps its place in the world, and an older file without one rea
   assert.deepEqual(old.origin, [0, 0, 0]);
   assert.equal(old.travel, false);
   assert.match(parseMap('{"format":1,"travel":"yes"}').error ?? "", /travel must be true or false/);
+  assert.equal(old.spawnedGround, false);
+  assert.equal(parseMap('{"format":1,"travel":true,"spawnedGround":true}').map!.spawnedGround, true);
+  assert.match(parseMap('{"format":1,"spawnedGround":1}').error ?? "", /spawnedGround must be true or false/);
   assert.equal(parseMap('{"format":1,"id":"Hong Kong!"}').map!.id, "hong_kong");
   assert.deepEqual(patchItem(map, { kind: "map", id: "" }, { origin: [1, 2, 3] }).origin, [1, 2, 3]);
 });
@@ -103,6 +106,11 @@ test("a map's script hands the framework its markers, districts and gangs", () =
   assert.match(text, /map\.atlas = r"mod\\\\edgemap\\\\hongkong\\\\hongkong_icons\.inkatlas";/);
   assert.match(text, /map\.originX = -12000\.0;/);
   assert.match(text, /map\.travel = true;/);
+  assert.doesNotMatch(text, /groundTag/);
+  const spawned = { ...map, spawnedGround: true };
+  assert.match(mapScript(spawned, planBake(spawned)), /map\.groundTag = n"edgemap_hongkong_ground";/);
+  const noTravel = { ...spawned, travel: false };
+  assert.doesNotMatch(mapScript(noTravel, planBake(noTravel)), /groundTag/);
   assert.match(text, /pin\.variant = "FastTravelVariant";/);
   assert.match(text, /district\.slot = gamedataDistrict\.CityCenter;/);
   assert.match(text, /gang\.name = "The \\"14K\\"";/);
