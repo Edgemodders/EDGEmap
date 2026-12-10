@@ -33,7 +33,7 @@ Under both is **a map framework** for REDnode: loading and showing maps, reading
 | `packs/` | App packs built on the framework, each with its own version, changelog and Nexus page. `edgemap`, the in-game half, is planned |
 | `test/` | Unit tests, `npm test` |
 | `docs/` | The docs site, published at https://edgemodders.github.io/EDGEmap/ |
-| `nexus/` | The extension's Nexus Mods page source and upload settings (no page yet) |
+| `nexus/` | The extension's Nexus Mods page source and upload settings (the page exists since 2026-12-10; its number is not in yet) |
 | `tools/` | `brand/` renders the banner, icon and badges; `release-notes.mjs` and `nexus-zip.mjs` serve the Release workflow; `release/readme-check.mjs` is shared with the other EDGE repos |
 
 ## Build
