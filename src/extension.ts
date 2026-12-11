@@ -119,10 +119,12 @@ export function activate(context: vscode.ExtensionContext): void {
     const uri = await vscode.window.showSaveDialog({
       title: "Where to keep the map",
       defaultUri: folder ? vscode.Uri.joinPath(folder, "maps", id, `${id}.edgemap.json`) : undefined,
-      filters: { "EDGEmap map": ["edgemap.json"] },
+      // A plain "json" filter: with "edgemap.json" VS Code's own file dialog adds the ending a second time.
+      filters: { "EDGEmap map": ["json"] },
     });
     if (!uri) return;
-    const target = uri.path.endsWith(".edgemap.json") ? uri : uri.with({ path: uri.path.replace(/(\.json)?$/, ".edgemap.json") });
+    // One ending, whatever the dialog gave: none, .json, or .edgemap.json once or twice.
+    const target = uri.with({ path: uri.path.replace(/(\.edgemap\.json)+$/i, "").replace(/\.json$/i, "") + ".edgemap.json" });
     await vscode.workspace.fs.writeFile(target, Buffer.from(serialize(newMap(name.trim())), "utf8"));
     // Written over an old map's file, the new map must not open in the old one's kept view.
     if (target.scheme === "file") await hub.forgetView(target.fsPath);

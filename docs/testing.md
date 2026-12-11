@@ -214,7 +214,20 @@ The rule itself is still the owner's to choose (three options, `DROP_HEIGHT` in 
 
 Checked without the editor on 2026-12-10: the zip reader's unit tests (`test/starter.test.ts`), and a script that unpacked the built starter (20 files, every model and icon the map names present), fetched a release file through GitHub's redirect, and got "not out yet" from the starter's address. The command itself, its messages and the side bar's links are not run yet.
 
-Not run yet.
+**Script run, night of 2026-12-10, by EDGEweb's session** (a trial EDGEkit on scratch data, EDGEmap fa91b3d from a scratch clone as a development extension, the built zip read in place, HongKong e2df878): steps 1 to 6 as expected, by the steps as they stood then (step 2 still opened an untitled map). A script run, not the owner's. Step 7, the Look, is the owner's: a picture of the opened map is on EDGEweb's results page.
+
+| Step | Seen |
+|---|---|
+| 1 | The setting written into the scratch profile's settings.json, not through the Settings page |
+| 2 | The message once, with **Open the Hong Kong Starter**; no second message on later openings |
+| 3 | The picker "Where to keep the Hong Kong starter (a HongKong folder is made there)", the note "The Hong Kong starter: unpacking" for under a second, a `HongKong` folder with 20 files, and the map open: 8 models, 3 markers, 5 districts with badges, 3 gangs |
+| 4 | The message naming the Open Database License; **Open the Project Folder** opened it; the Project view listed "Hong Kong", "not added yet". The row took several seconds to appear: a first read showed the view empty |
+| 5 | "... holds a map already, so nothing was fetched. Opening it."; the map file's time unchanged |
+| 6 | "The Hong Kong starter is not out yet: the Hong Kong mod has no release with it. Nothing was fetched."; the folder stayed empty |
+
+The new step 2 was run the same night at cb8cbf8 on a fresh profile: no tab, "No map is open" with its links, the message once.
+
+Steps 1 to 6 as expected by script; step 7 not run.
 
 ### Icons, clashing ids and the side bar (EDGEmap 0.2.0, on main)
 
@@ -223,17 +236,28 @@ The three choices the owner made on 2026-12-09, built on 2026-12-10. F5, **Run E
 | # | Do | Expect |
 |---|---|---|
 | 1 | Click the EDGEmap icon in the activity bar | No editor tab opens. The Maps view says "No map is open" with **Open the Map Editor**, **New Map** and the starter's link |
-| 2 | Click **Open the Map Editor** | It asks for a new map's name, then where to keep it; saved as `first\first.edgemap.json` in the folder, the map opens |
+| 2 | Click **Open the Map Editor** | It asks for a new map's name, then where to keep it; saved as `first\first.edgemap.json` in the folder (the dialog offers `maps\first\`: go up one folder, or keep it and read `maps\first` for `first` below), the map opens |
 | 3 | Draw a district, select it, **Choose an icon**, and pick a picture from outside the folder (the Desktop, say) | The district shows the icon. The folder has `first\icons\<the picture's name>`, and the map file's `icon` line reads `icons/<the picture's name>`, not a full path |
 | 4 | Add a gang and give it another picture of the same file name from another folder | The first picture is kept; the gang's is stored as `icons/<name>_2.<ext>` |
 | 5 | Give a second district a picture that already lies under `first\` | Stored relative, and no copy is made |
-| 6 | Copy `first.edgemap.json` to `second\second.edgemap.json` in the same folder, and press Refresh in the Project view (a WolvenKit project folder, or the folder itself) | Two rows for the map, each with a warning sign and "same id ... as another map" with its file; a row's tooltip names the other file and says to give one another id |
+| 6 | Copy `first.edgemap.json` to `second\second.edgemap.json` in the same folder, and add an empty `test.cpmodproj` to the folder if it is not a WolvenKit project (the Project view shows a project only), and press Refresh in the Project view | Two rows for the map, each with a warning sign and "same id ... as another map" with its file; a row's tooltip names the other file and says to give one another id |
 | 7 | Change the `id` line of the second file and save | Both warnings go |
 | 8 | Close every map tab, reload the window, and click the EDGEmap icon | The first saved map opens by itself, as before |
 
-Checked without the editor on 2026-12-10: unit tests (`test/icon.test.ts`: a picture inside stays where it is, one from outside is copied once, a same-named other picture gets a number; two files with one id both listed, each naming the other). The steps are not run yet.
+Checked without the editor on 2026-12-10: unit tests (`test/icon.test.ts`: a picture inside stays where it is, one from outside is copied once, a same-named other picture gets a number; two files with one id both listed, each naming the other). **Script run, night of 2026-12-10, by EDGEweb's session** (the same trial, cb8cbf8, 52 unit tests passing): all 8 steps as expected. A script run, not the owner's.
 
-Not run yet.
+| Step | Seen |
+|---|---|
+| 1 | No tab; "No map is open." with its four links |
+| 2 | "New map", then "Where to keep the map", which offered `maps\first\first.edgemap.json` (kept). The trial's simple file dialog saved it as `first.edgemap.json.edgemap.json`, renamed by hand; fixed after the run (the ending is written once whatever the dialog gives), not run again |
+| 3 | `first\icons\badge.png` made; the file reads `"icon": "icons/badge.png"`; the district shows it |
+| 4 | The gang's other picture of the same name stored as `icons/badge_2.png`; the first unchanged |
+| 5 | `art/inside.png`, no copy |
+| 6 | Two rows, each with a warning sign and `same id "first" as another map` with its file; the tooltip names the other file. The rows came only once a `.cpmodproj` was in the folder (the step said the plain folder would do; corrected) |
+| 7 | With the second file's id changed, both warnings went without a Refresh |
+| 8 | With EDGEmap's side bar showing at the reload the first map opened by itself; with the Explorer showing, when the icon was clicked |
+
+All 8 steps as expected by script.
 
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 
