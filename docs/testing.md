@@ -249,7 +249,7 @@ Checked without the editor on 2026-12-10: unit tests (`test/icon.test.ts`: a pic
 | Step | Seen |
 |---|---|
 | 1 | No tab; "No map is open." with its four links |
-| 2 | "New map", then "Where to keep the map", which offered `maps\first\first.edgemap.json` (kept). The trial's simple file dialog saved it as `first.edgemap.json.edgemap.json`, renamed by hand; fixed after the run (the ending is written once whatever the dialog gives), not run again |
+| 2 | "New map", then "Where to keep the map", which offered `maps\first\first.edgemap.json` (kept). The trial's simple file dialog saved it as `first.edgemap.json.edgemap.json`, renamed by hand; fixed after the run at 65e4876 (the ending is written once whatever the dialog gives) and rechecked by EDGEweb's script the same night: New Map through the simple dialog wrote `maps\first\first.edgemap.json`, one ending, and it opened |
 | 3 | `first\icons\badge.png` made; the file reads `"icon": "icons/badge.png"`; the district shows it |
 | 4 | The gang's other picture of the same name stored as `icons/badge_2.png`; the first unchanged |
 | 5 | `art/inside.png`, no copy |
