@@ -27,6 +27,11 @@ export interface ProjectMap {
   baked: boolean;
   meshes: number;
   files: ProjectFile[];
+  /**
+   * The other map files in the project with this map's id. Add to Project writes a map's game
+   * files by its id, so maps that share one overwrite each other's.
+   */
+  clash?: string[];
 }
 
 export interface ProjectContents {
@@ -113,16 +118,24 @@ export function projectContents(dir: string): ProjectContents {
   const proj = files(dir).find((f) => f.toLowerCase().endsWith(".cpmodproj"));
   const name = proj ? proj.replace(/\.cpmodproj$/i, "") : path.basename(dir);
 
-  const byId = new Map<string, ProjectMap>();
+  // A row for every map file: two files with one id both show, each naming the other.
+  const rows: ProjectMap[] = [];
+  const byId = new Map<string, ProjectMap[]>();
   for (const file of mapFilesIn(dir)) {
     const { id, name: mapName } = mapIdentity(file);
-    if (!byId.has(id)) byId.set(id, { id, name: mapName, mapFile: file, baked: false, meshes: 0, files: [] });
+    const row: ProjectMap = { id, name: mapName, mapFile: file, baked: false, meshes: 0, files: [] };
+    rows.push(row);
+    byId.set(id, [...(byId.get(id) ?? []), row]);
   }
   for (const id of folders(baked)) {
-    if (!byId.has(id)) byId.set(id, { id, name: id, baked: false, meshes: 0, files: [] });
+    if (!byId.has(id)) rows.push({ id, name: id, baked: false, meshes: 0, files: [] });
+  }
+  for (const same of byId.values()) {
+    if (same.length < 2) continue;
+    for (const row of same) row.clash = same.filter((o) => o !== row).map((o) => o.mapFile!);
   }
 
-  for (const map of byId.values()) {
+  for (const map of rows) {
     const mapDir = path.join(baked, map.id);
     for (const f of files(mapDir)) map.files.push({ label: f, what: whatIs(f, map.id), file: path.join(mapDir, f), text: false });
     map.meshes = map.files.filter((f) => f.what === "mesh").length;
@@ -139,6 +152,6 @@ export function projectContents(dir: string): ProjectContents {
   const framework = path.join(scripts, "EDGEmap.reds");
   if (fs.existsSync(framework)) shared.push({ label: "EDGEmap.reds", what: "the framework's script, the same for every map", file: framework, text: true });
 
-  const maps = [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const maps = rows.sort((a, b) => a.name.localeCompare(b.name) || (a.mapFile ?? "").localeCompare(b.mapFile ?? ""));
   return { dir, name, maps, shared };
 }

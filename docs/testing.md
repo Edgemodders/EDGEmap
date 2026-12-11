@@ -13,7 +13,7 @@ Every test of EDGEmap, with its steps for running again and each run's result. H
 | `npm run typecheck` | The extension's types |
 | `npm run build` | The bundle |
 | `tools\check-scripts.ps1 -Scripts <a baked project's source\resources\r6\scripts\EDGEmap>` | The framework's script and a baked map's, compiled with redscript-cli beside Codeware and with the game's own compiler. By hand, after any change to `framework\scripts\EDGEmap.reds` or `src\bake\script.ts`: one compile error stops every script in the game |
-| `npm test` | Unit tests in `test/` (49, with the starter's zip reader and the assistant tools' logic: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; where a dragged marker lands under each of the three height rules; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
+| `npm test` | Unit tests in `test/` (52, with where an icon's picture is kept, two map files with one id, the starter's zip reader and the assistant tools' logic: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; where a dragged marker lands under each of the three height rules; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
 
 The MCP server (`packages/edgemap-mcp`) was driven as an MCP client over stdio on 2026-12-10, on a scratch folder (21 checks): its eight tools listed, four marked read only; a map made, changed by seven changes in one call, a faulty list leaving the file untouched; an SVG icon saved and shown back, a picture copied in from outside, a script in an SVG refused; the icon sheet; and a real bake through REDbridge 0.23.0 that wrote the map with its icon atlas and a script naming the icon and the ground's tag. No assistant has used it on a real map yet.
 
@@ -27,7 +27,7 @@ In VS Code with the EDGEmap repo open: F5, **Run EDGEmap**. In the new window, o
 
 | Step | Do | Should show |
 |---|---|---|
-| 1 | Click the EDGEmap icon in the activity bar | The side bar with Maps, Markers, Districts, Gangs and Properties, and the map editor opening on an empty dark plane with a grid and a pink border |
+| 1 | Click the EDGEmap icon in the activity bar, then **New Map** in the Maps view; give a name and save it in the folder | The side bar with Maps, Markers, Districts, Gangs and Properties, and the map editor opening on an empty dark plane with a grid and a pink border. (Until 2026-12-10 the click alone opened an untitled map; the runs below were made that way) |
 | 2 | Drag with the left button, turn the wheel, drag with the right button, press **Top-down**, press **Fit** | The map pans, zooms toward the pointer, tilts and turns; Top-down looks straight down with north up; Fit shows the whole plane. The pointer's X and Y show at the bottom left |
 | 3 | **Load model**, and pick the eight Hong Kong GLB files (`Projects\HongKongMap\source\raw\mod\hongkong\map`) | The city appears and the view frames it: pink buildings, teal roads, darker paths, dark terrain and water. The files are listed under the map in the Maps view. Does the look match the game's map closely enough? |
 | 4 | **Marker**, pick Fast travel point, click a street | A pin appears there and is selected; Properties shows its sheet; it is listed under Fast travel in Markers |
@@ -205,7 +205,7 @@ The rule itself is still the owner's to choose (three options, `DROP_HEIGHT` in 
 | # | Do | Expect |
 |---|---|---|
 | 1 | In Settings, set **EDGEmap: Starter** to the full path of `HongKong\out\HongKong-starter.zip` | |
-| 2 | With no folder open, open EDGEmap from the activity bar | An empty map opens, and once only a message offers **Open the Hong Kong Starter** |
+| 2 | With no folder open, open EDGEmap from the activity bar | No map opens: the Maps view says "No map is open" with its links, and once only a message offers **Open the Hong Kong Starter**. (Before 2026-12-10, at fa91b3d and earlier, an empty untitled map opened here too) |
 | 3 | Click it, and pick an empty folder | A progress note, then a `HongKong` folder there, and the map opens: buildings, roads, terrain and water, five districts with their badges, three gangs |
 | 4 | Read the message that follows and click **Open the Project Folder** | The folder opens; the Project view lists the map as not in the project yet |
 | 5 | Run **EDGEmap: Open the Hong Kong Starter** again and pick the same place | A message says the folder holds a map already; nothing is fetched and the map opens |
@@ -213,6 +213,25 @@ The rule itself is still the owner's to choose (three options, `DROP_HEIGHT` in 
 | 7 | Look: with the starter's map open, does it look like the Hong Kong map you know from the test project? | Yes |
 
 Checked without the editor on 2026-12-10: the zip reader's unit tests (`test/starter.test.ts`), and a script that unpacked the built starter (20 files, every model and icon the map names present), fetched a release file through GitHub's redirect, and got "not out yet" from the starter's address. The command itself, its messages and the side bar's links are not run yet.
+
+Not run yet.
+
+### Icons, clashing ids and the side bar (EDGEmap 0.2.0, on main)
+
+The three choices the owner made on 2026-12-09, built on 2026-12-10. F5, **Run EDGEmap**, with a scratch folder open that holds no map.
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | Click the EDGEmap icon in the activity bar | No editor tab opens. The Maps view says "No map is open" with **Open the Map Editor**, **New Map** and the starter's link |
+| 2 | Click **Open the Map Editor** | It asks for a new map's name, then where to keep it; saved as `first\first.edgemap.json` in the folder, the map opens |
+| 3 | Draw a district, select it, **Choose an icon**, and pick a picture from outside the folder (the Desktop, say) | The district shows the icon. The folder has `first\icons\<the picture's name>`, and the map file's `icon` line reads `icons/<the picture's name>`, not a full path |
+| 4 | Add a gang and give it another picture of the same file name from another folder | The first picture is kept; the gang's is stored as `icons/<name>_2.<ext>` |
+| 5 | Give a second district a picture that already lies under `first\` | Stored relative, and no copy is made |
+| 6 | Copy `first.edgemap.json` to `second\second.edgemap.json` in the same folder, and press Refresh in the Project view (a WolvenKit project folder, or the folder itself) | Two rows for the map, each with a warning sign and "same id ... as another map" with its file; a row's tooltip names the other file and says to give one another id |
+| 7 | Change the `id` line of the second file and save | Both warnings go |
+| 8 | Close every map tab, reload the window, and click the EDGEmap icon | The first saved map opens by itself, as before |
+
+Checked without the editor on 2026-12-10: unit tests (`test/icon.test.ts`: a picture inside stays where it is, one from outside is copied once, a same-named other picture gets a number; two files with one id both listed, each naming the other). The steps are not run yet.
 
 Not run yet.
 

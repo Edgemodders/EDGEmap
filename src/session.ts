@@ -9,6 +9,7 @@ import {
 import { markerType } from "./markerTypes";
 import { ATLAS_CELL, type BakePlan } from "./bake/plan";
 import { forgetView, rememberView, viewOf } from "./viewState";
+import { keepIcon } from "./iconFile";
 
 export type Mode =
   | { kind: "idle" }
@@ -125,6 +126,14 @@ export class MapSession {
     if (!this.folder) return full;
     const rel = path.relative(this.folder, full);
     return rel.startsWith("..") || path.isAbsolute(rel) ? full : rel.replace(/\\/g, "/");
+  }
+
+  /**
+   * How an icon's picture is written into the map: always relative for a saved map. A picture
+   * picked from outside the map's folder is copied into its `icons` folder first.
+   */
+  storedIcon(full: string): string {
+    return this.folder ? keepIcon(this.folder, full) : full;
   }
 
   private picture(file: string): string | undefined {

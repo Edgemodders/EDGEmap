@@ -27,3 +27,6 @@ How to keep it (the Edgemodders convention):
 - The map editor opens each map in the view it was last left in: the same place, distance, tilt and turn, and Top if it was on. The view is kept on this PC, not in the map file.
 - A marker dragged onto a model takes the model's height there; dragged off every model it keeps its own height.
 - Settings: `edgemap.gameDir` and `edgemap.redbridge`, both found by themselves when left empty.
+- An icon picked from outside a map's folder is copied into the map's `icons` folder, and the map file names it by a path relative to itself, so a map moved to another PC keeps its icons.
+- Two map files with the same id both show in the Project view, each marked with a warning that names the other: Add to Project writes a map's game files by its id.
+- Opening EDGEmap's side bar opens a saved map when the folder has one and nothing otherwise. A new map is made only when asked for, with a name and a place first.

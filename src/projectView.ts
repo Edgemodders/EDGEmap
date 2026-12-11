@@ -109,7 +109,7 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
 
   getChildren(node?: ProjectNode): ProjectNode[] {
     if (node?.kind === "projectMap") {
-      return node.map.files.map((item) => ({ kind: "projectFile", item, file: item.file, id: `${node.map.id}:${item.label}` }));
+      return node.map.files.map((item) => ({ kind: "projectFile", item, file: item.file, id: `${node.map.id}:${node.map.mapFile ?? ""}:${item.label}` }));
     }
     const c = this.contents();
     if (!c) return [];
@@ -139,15 +139,24 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
     if (node.kind === "projectMap") {
       const m = node.map;
       const item = new vscode.TreeItem(m.name, m.baked ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
-      item.id = `projectMap:${m.id}`;
+      // Two map files may share an id: each has its own row, told apart by its file.
+      item.id = `projectMap:${m.id}:${m.mapFile ?? ""}`;
       const added = m.baked ? `in the project: ${m.meshes} mesh file${m.meshes === 1 ? "" : "s"}` : "not added yet";
-      item.description = m.mapFile ? added : `${added} · no map file in this folder`;
+      const where = m.mapFile ? vscode.workspace.asRelativePath(m.mapFile, false) : "";
+      item.description = m.clash?.length
+        ? `same id "${m.id}" as another map · ${where}`
+        : m.mapFile ? added : `${added} · no map file in this folder`;
       item.tooltip = [
         `${m.name} (${m.id})`,
         m.mapFile ?? "Its map file is not in the project's folder.",
         m.baked ? `Add to Project wrote ${m.files.length} file(s) for it.` : "Add to Project, in the map editor, writes its game files into the project.",
+        ...(m.clash?.length
+          ? [`The same id, "${m.id}", is used by:`, ...m.clash, "Add to Project writes a map's game files by its id, so these maps overwrite each other's. Give one of them another id (the \"id\" line of its map file)."]
+          : []),
       ].join("\n");
-      item.iconPath = new vscode.ThemeIcon(m.baked ? "map-filled" : "map");
+      item.iconPath = m.clash?.length
+        ? new vscode.ThemeIcon("warning", new vscode.ThemeColor("list.warningForeground"))
+        : new vscode.ThemeIcon(m.baked ? "map-filled" : "map");
       item.contextValue = m.mapFile ? "projectMap" : "projectMapBaked";
       if (m.mapFile) item.command = { command: "edgemap.openMap", title: "Open", arguments: [vscode.Uri.file(m.mapFile)] };
       return item;

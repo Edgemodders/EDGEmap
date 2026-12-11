@@ -91,7 +91,9 @@ export function activate(context: vscode.ExtensionContext): void {
     return s ? baker.run(s) : undefined;
   });
 
-  register("edgemap.open", async () => {
+  // `shown`: the side bar came up by itself. It opens a saved map when there is one and never
+  // makes a new one: a new map is made only when the modder asks for it.
+  register("edgemap.open", async (shown?: unknown) => {
     if (hub.active) return hub.active.panel.reveal();
     const files = await maps.scan();
     if (files.length) return openWith(files[0]);
@@ -103,12 +105,10 @@ export function activate(context: vscode.ExtensionContext): void {
         .showInformationMessage("New to EDGEmap? The Hong Kong starter is a finished map to look round and change: its models, markers, districts and gangs. It is a download of about 35 MB.", fetch)
         .then((answer) => (answer === fetch ? vscode.commands.executeCommand("edgemap.openStarter") : undefined));
     }
-    // No map yet: an empty one, the size of the game's map, saved when the modder chooses.
-    try {
-      return await openWith(vscode.Uri.from({ scheme: "untitled", path: "New Map.edgemap.json" }));
-    } catch {
-      return vscode.commands.executeCommand("edgemap.newMap");
-    }
+    // No map yet. Asked for by the modder: a new one, named and saved first. The Maps view
+    // offers the same, with the starter, when the side bar only came up.
+    if (shown === true) return undefined;
+    return vscode.commands.executeCommand("edgemap.newMap");
   });
 
   register("edgemap.newMap", async () => {
@@ -253,7 +253,15 @@ export function activate(context: vscode.ExtensionContext): void {
       defaultUri: s.folder ? vscode.Uri.file(s.folder) : undefined,
     });
     if (!picked?.length) return;
-    await s.update((map) => patchItem(map, sel, { icon: s.storedPath(picked[0].fsPath) }));
+    let icon: string;
+    try {
+      // From outside the map's folder the picture is copied in, so the map keeps its icons when moved.
+      icon = s.storedIcon(picked[0].fsPath);
+    } catch (e) {
+      void vscode.window.showWarningMessage(`EDGEmap could not copy the picture into the map's folder: ${e instanceof Error ? e.message : String(e)}`);
+      return;
+    }
+    await s.update((map) => patchItem(map, sel, { icon }));
   });
 
   register("edgemap.clearIcon", async (arg?: unknown) => {
@@ -279,12 +287,13 @@ export function activate(context: vscode.ExtensionContext): void {
     if (s && m) void vscode.commands.executeCommand("revealFileInOS", vscode.Uri.file(path.resolve(s.resolve(m.file))));
   });
 
-  // Opening EDGEmap opens the editor: the first time its side bar shows with no map open.
+  // Opening EDGEmap opens the editor on a saved map: the first time its side bar shows with no
+  // map open. With no saved map it opens nothing.
   let opened = false;
   mapsTree.onDidChangeVisibility((e) => {
     if (!e.visible || opened || hub.sessions.size) return;
     opened = true;
-    void vscode.commands.executeCommand("edgemap.open");
+    void vscode.commands.executeCommand("edgemap.open", true);
   });
 
   context.subscriptions.push(
