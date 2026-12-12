@@ -21,6 +21,8 @@ The editor's page was also looked at outside VS Code on 2026-12-04, in a stand-i
 
 ## Hand tests
 
+**For the first release's gate (the owner, 2026-12-12):** a test that passed by EDGEweb's script counts as passed, with no hand run needed. "The baked map in the game" is dropped: the Hong Kong mod's own test (the HongKong repo's `docs/testing.md`, 14 steps) runs the same bake in the game and stands in for it. Still the owner's to run: the map editor test and Add to Project in the editor (one sitting), and, after the Hong Kong mod's GitHub release, EDGEmap from a local build with the real starter download.
+
 ### The map editor, markers, districts and gangs (E1 and E2, EDGEmap 0.1.0)
 
 In VS Code with the EDGEmap repo open: F5, **Run EDGEmap**. In the new window, open a folder to keep the map in (any folder, or a WolvenKit project).
@@ -262,6 +264,8 @@ Checked without the editor on 2026-12-10: unit tests (`test/icon.test.ts`: a pic
 All 8 steps as expected by script.
 
 ### The baked map in the game (E3, EDGEmap 0.2.0)
+
+**Dropped by the owner on 2026-12-12**, in favour of the Hong Kong mod's own test. Kept here for a later run on a plain test project.
 
 Since 2026-12-10 the baked Hong Kong map in the dev PC's game is the Hong Kong mod's own build (EDGEdeck mod `hong-kong-0-0-1-player-mod-test-1`, with the icons, the ground check and its own ground and city), and the mods this test names (`hongkong` over `hong-kong-map-17`) are off. The steps below still hold for it; the Hong Kong repo's `docs/testing.md` has the same run with the walkable city's steps added, so one sitting covers both.
 
