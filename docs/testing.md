@@ -12,7 +12,7 @@ Every test of EDGEmap, with its steps for running again and each run's result. H
 |---|---|
 | `npm run typecheck` | The extension's types |
 | `npm run build` | The bundle |
-| `tools\check-scripts.ps1 -Scripts <a baked project's source\resources\r6\scripts\EDGEmap>` | The framework's script and a baked map's, compiled with redscript-cli beside Codeware and with the game's own compiler. By hand, after any change to `framework\scripts\EDGEmap.reds` or `src\bake\script.ts`: one compile error stops every script in the game |
+| `tools\check-scripts.ps1 -Scripts <a baked project's source\resources\r6\scripts\EDGEmap>` | The framework's script and a baked map's, compiled with redscript-cli beside Codeware and with the game's own compiler. By hand, after any change to `framework\scripts\EDGEmap.reds` or `src\bake\script.ts`: one compile error stops every script in the game. Run on 2026-12-11 against game 2.51's script cache, on the baked Hong Kong project: 0 errors with redscript-cli beside Codeware and with scc.exe |
 | `npm test` | Unit tests in `test/` (52, with where an icon's picture is kept, two map files with one id, the starter's zip reader and the assistant tools' logic: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; where a dragged marker lands under each of the three height rules; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
 
 The MCP server (`packages/edgemap-mcp`) was driven as an MCP client over stdio on 2026-12-10, on a scratch folder (21 checks): its eight tools listed, four marked read only; a map made, changed by seven changes in one call, a faulty list leaving the file untouched; an SVG icon saved and shown back, a picture copied in from outside, a script in an SVG refused; the icon sheet; and a real bake through REDbridge 0.23.0 that wrote the map with its icon atlas and a script naming the icon and the ground's tag. No assistant has used it on a real map yet.
@@ -227,7 +227,9 @@ Checked without the editor on 2026-12-10: the zip reader's unit tests (`test/sta
 
 The new step 2 was run the same night at cb8cbf8 on a fresh profile: no tab, "No map is open" with its links, the message once.
 
-Steps 1 to 6 as expected by script; step 7 not run.
+**Step 7, the owner's look, 2026-12-11** (answered on EDGEweb's Overnight Results page, with a picture of the opened map from the script run): "Yes".
+
+Passed: steps 1 to 6 as expected by script, step 7 by the owner.
 
 ### Icons, clashing ids and the side bar (EDGEmap 0.2.0, on main)
 
