@@ -10,7 +10,7 @@ The source of EDGEmap's Nexus Mods page lives here, so updates are edits in the 
 
 ## The page
 
-**The page is mod 41085**, made by the owner on 2026-12-10 and pulled the same day (`npm run nexus:pull`). The owner then put the draft on the page (named Map Editor there) with two GIFs, a picture and a video; pulled again on 2026-12-13 and written for the first release. The tool has no push of a description alone: the release run pushes it with the file.
+**The page is mod 41085**, made by the owner on 2026-12-10 and pulled the same day (`npm run nexus:pull`). The owner then put the draft on the page (named Map Editor there) with two GIFs, a picture and a video; pulled again on 2026-12-13 and written for the first release. The first release, 0.2.0 on 2026-12-13, pushed it with the page's first main file.
 
 From the first release on, that box uploads each release: the zip as the main file (the first one on a new page, then a new version with the old one archived), the version's changelog, and `description.bbcode`. It stops first if the description was edited on Nexus since the last pull: then `npm run nexus:pull`, merge with `git diff nexus/`, commit, and run it again.
 
