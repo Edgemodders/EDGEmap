@@ -10,6 +10,20 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+## 0.2.0 (2026-12-13)
+
+<!-- nexus
+New: The map editor: GLB models in the game map's look, markers, districts and gangs
+New: Add to Project bakes a map into a mod: your map beside Night City's on the game's map screen
+New: A map can be a place V can stand, with fast travel to it
+New: Open the Hong Kong Starter fetches a finished map to look round and change
+New: A Project view of what a mod project holds for EDGEmap
+New: An MCP server for AI assistants
+Needs: VS Code 1.90; REDbridge for Add to Project; redscript, Codeware and TweakXL in the game
+-->
+
+The first release.
+
 ### New
 
 - The map editor: opening EDGEmap from its activity bar icon opens a map on an empty plane the size of the game's map. A map is one file, `<name>.edgemap.json`, with undo, redo and save as in any VS Code editor.
@@ -20,7 +34,7 @@ How to keep it (the Edgemodders convention):
 - Gangs and factions: each with a name and an icon, listed in the districts they operate in.
 - **Add to Project**: one button bakes the map into a WolvenKit project, ready to pack and deploy. It writes the map's meshes with the game's own map materials, its copy of the game's map screen, its markers, its districts with their names, icons and gangs, and its entry in the game's menu list. In the game, the hub's MAP cell becomes MAPS, with a button for the map beside Night City's. Needs REDbridge (fetched by REDcode or EDGEdeck) and, in the game, redscript, Codeware and TweakXL.
 - A map has a place in the world (where its own 0, 0, 0 sits) and a switch for whether V can stand there: on, V's marker shows on the map and a fast travel marker takes V to it.
-- An MCP server for AI assistants (`packages/edgemap-mcp`): an assistant can find and read map files, make a map, change its models, markers, districts and gangs, draw district and gang icons itself as SVG or set them from a picture, look at the icon sheet, and run Add to Project. Not on npm yet: run it from a checkout.
+- An MCP server for AI assistants (`packages/edgemap-mcp`): an assistant can find and read map files, make a map, change its models, markers, districts and gangs, draw district and gang icons itself as SVG or set them from a picture, look at the icon sheet, and run Add to Project. On npm as `@edgemodders/edgemap-mcp`.
 - **The ground is spawned by a mod** (a map's Properties, under "V can stand in this place"): for a place whose ground a mod puts in the world while the game runs. A fast travel marker then takes V in only once that ground is there, and shows a message otherwise, so V never falls through an empty place.
 - **Open the Hong Kong Starter** (the Maps view's menu, and offered once on a first run): fetches a finished map's project from the Hong Kong mod's newest release (https://github.com/Edgemodders/HongKong), unpacks it into a folder you choose and opens the map. Its models are made from OpenStreetMap data and are under the Open Database License.
 - A **Project** view in the side bar, under Maps: what the open mod project holds for EDGEmap, and only that. Each map with its map file and whether it is in the project yet, the files Add to Project wrote for it, and what every map shares (the menu list and the framework's script). A click opens a map or a script; each row has Reveal in File Explorer and Copy Path. The project is REDcode's open one when REDcode is installed, else the one round the open map or folder.

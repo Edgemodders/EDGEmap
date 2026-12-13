@@ -4,8 +4,6 @@
 
 It runs without VS Code. A map open in EDGEmap's editor shows a change as soon as the assistant writes it.
 
-> **Not on npm yet.** Until EDGEmap's first release, run it from a checkout of the repo: `npm install`, `npm run build`, then `node packages/edgemap-mcp/dist/server.cjs`.
-
 ## What it needs
 
 | Part | Why |
@@ -18,7 +16,7 @@ Reading and changing map files, and icons, need neither the game nor REDbridge.
 
 ## Connect it
 
-Claude Code, from the folder that holds your maps or your mod project (once the package is on npm):
+Claude Code, from the folder that holds your maps or your mod project:
 
 ```
 claude mcp add --scope user edgemap -- npx -y @edgemodders/edgemap-mcp

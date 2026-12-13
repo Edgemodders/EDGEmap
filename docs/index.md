@@ -1,6 +1,6 @@
 # EDGE<span class="y">map</span> docs
 
-EDGEmap is for making new maps for Cyberpunk 2077: a city on the game's map screen, and the same city as a place V can walk. It is in early development. There is nothing to install yet.
+EDGEmap is for making new maps for Cyberpunk 2077: a city on the game's map screen, and the same city as a place V can walk. EDGEmap 0.2.0, the first release, has the map editor and Add to Project: install it from the VS Code Marketplace or Open VSX (search for EDGEmap).
 
 EDGEmap is one product in two halves: a **VS Code extension** for laying out a map and baking it into a mod, and an **in-game app** for REDnode. Under both is a **map framework** for REDnode that other tools build on, with room for more **app packs**.
 

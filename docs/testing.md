@@ -54,7 +54,7 @@ In VS Code with the EDGEmap repo open: F5, **Run EDGEmap**. In the new window, o
 | Adding a gang from the district's button in the Districts view could not be finished with Enter | The button opens a list of the map's gangs with a row "New gang or faction...". A name typed into that list's box matched no row, so Enter had nothing to pick | One box does both now: pick a gang, or type a new gang's name and press Enter. The "new" row always shows and names what was typed |
 | After Add to Project the map's own file was not in the project, so it could not be found there to open again | The map was kept in Documents and added to a project in another folder (the workspace's). Add to Project wrote the game files into the project and left the map where it was | Add to Project asks first, when the map's file lies outside the project: **Move It Into the Project** (the file moves after the bake, its icons' pictures with it, and opens from there) or **Leave It Where It Is** |
 
-**Recheck of the two fixes (not run):**
+**Recheck of the two fixes. Passed: the owner, 2026-12-13, all 5 steps:**
 
 | Step | Do | Should show |
 |---|---|---|
@@ -268,7 +268,7 @@ Before: `edgemap-0.2.0.vsix` at the repo's root (built from main on 2026-12-13 w
 | 5 | Press **Add to Project** | About a minute of progress notes, then a message: 9 mesh files, 5 districts. The Project view lists the map's files |
 | 6 | Uninstall the extension when done, if you want the repo's F5 runs to be the only EDGEmap again | |
 
-Not run.
+**Passed: the owner, 2026-12-13.**
 
 ### Icons, clashing ids and the side bar (EDGEmap 0.2.0, on main)
 

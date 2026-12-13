@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://edgemodders.github.io/EDGEmap/"><img src="docs/assets/brand/badges/docs.svg" alt="docs: read the docs"></a>
-  <img src="docs/assets/brand/badges/status.svg" alt="status: E3 bake built">
+  <img src="docs/assets/brand/badges/status.svg" alt="status: v0.2.0">
   <img src="docs/assets/brand/badges/game.svg" alt="game: Cyberpunk 2077">
   <img src="docs/assets/brand/badges/vscode.svg" alt="runs in: VS Code + REDnode">
   <a href="LICENSE"><img src="docs/assets/brand/badges/license.svg" alt="license: MIT"></a>
@@ -22,7 +22,7 @@ Under both is **a map framework** for REDnode: loading and showing maps, reading
 **[Docs](https://edgemodders.github.io/EDGEmap/)** &middot; [Design](docs/design.md) &middot; [Changelog](CHANGELOG.md) &middot; [Tests](docs/testing.md)
 
 > [!NOTE]
-> **Status: EDGEmap 0.2.0, the map editor and Add to Project, passed its hand tests on 2026-12-12 and its first release is being prepared. Nothing is released and there is nothing to install yet.** The editor opens a map on an empty plane the size of the game's map, loads GLB models in the game map's look, and edits markers, districts and gangs; Add to Project bakes the map into a WolvenKit project, and in the game the hub's MAP cell becomes MAPS with the map beside Night City's. The first map made with it, the [Hong Kong](https://github.com/Edgemodders/HongKong) mod, passed its tests in the game on 2026-12-13 (game 2.51). Roads and buildings laid in the editor, and the in-game app, come later ([design](docs/design.md), [tests](docs/testing.md)).
+> **Status: 0.2.0 released on 2026-12-13, tested on game 2.51**, the first release: the map editor and Add to Project. EDGEmap is on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Edgemodders.edgemap) and [Open VSX](https://open-vsx.org/extension/edgemodders/edgemap), and its MCP server on npm as `@edgemodders/edgemap-mcp`. The editor opens a map on an empty plane the size of the game's map, loads GLB models in the game map's look, and edits markers, districts and gangs; Add to Project bakes the map into a WolvenKit project, and in the game the hub's MAP cell becomes MAPS with the map beside Night City's. **Open the Hong Kong Starter** fetches a finished map, the [Hong Kong](https://github.com/Edgemodders/HongKong) mod's own. Roads and buildings laid in the editor, and the in-game app, come later ([design](docs/design.md), [tests](docs/testing.md)).
 
 ## Repo layout
 
@@ -30,7 +30,7 @@ Under both is **a map framework** for REDnode: loading and showing maps, reading
 |---|---|
 | `src/` | The VS Code extension (`edgemodders.edgemap`): the map editor, the side bar's views (the Project view among them: what the open project holds for EDGEmap), and the bake behind Add to Project (`src/bake/`) |
 | `framework/` | The map framework. Its first piece: the game script every baked map shares (`scripts/EDGEmap.reds`) |
-| `packages/edgemap-mcp/` | The MCP server for AI assistants: read and change maps, draw icons, bake (its own README). Not on npm yet |
+| `packages/edgemap-mcp/` | The MCP server for AI assistants: read and change maps, draw icons, bake (its own README). On npm as `@edgemodders/edgemap-mcp` |
 | `packs/` | App packs built on the framework, each with its own version, changelog and Nexus page. `edgemap`, the in-game half, is planned |
 | `test/` | Unit tests, `npm test` |
 | `docs/` | The docs site, published at https://edgemodders.github.io/EDGEmap/ |
