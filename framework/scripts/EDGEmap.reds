@@ -593,6 +593,7 @@ private final func EDGEmapTryTravel(map: ref<EDGEmapDef>) -> Bool {
   };
   if NotEquals(map.groundTag, n"None") && !GameInstance.GetDynamicEntitySystem().IsPopulated(map.groundTag) {
     this.edgemapNotice = GenericMessageNotification.Show(this, map.name, "This place is not in the world yet, so there is nothing to stand on. It is placed a few seconds after a save loads, by the map's own mod: check that the mod and what it needs are installed and switched on.");
+    this.edgemapNotice.RegisterListener(this, n"OnEDGEmapNoticeClosed");
     this.m_audioSystem.Play(n"ui_menu_item_crafting_failed");
     return true;
   };
@@ -603,6 +604,20 @@ private final func EDGEmapTryTravel(map: ref<EDGEmapDef>) -> Bool {
   this.m_audioSystem.Play(n"ui_menu_item_crafting_done");
   this.m_menuEventDispatcher.SpawnEvent(n"OnEDGEmapLeaveHub");
   return true;
+}
+
+// The message closed: the map takes its cursor back. The message has a cursor of its own, and the
+// press that closes it reaches the map too, so without this the map was left with no cursor and
+// would not move until another screen was opened and closed (seen 2026-12-13).
+@addMethod(WorldMapMenuGameController)
+protected cb func OnEDGEmapNoticeClosed(data: ref<inkGameNotificationData>) -> Bool {
+  this.edgemapNotice = null;
+  this.SetMousePanEnabled(false);
+  this.SetCursorContext(n"Default");
+  this.m_isPanning = false;
+  let evt = new inkMenuLayer_SetCursorType();
+  evt.Init(n"world_map");
+  this.QueueEvent(evt);
 }
 
 // Leaving the menus from a screen inside the hub, in one step. The game's own close answers from
@@ -660,6 +675,10 @@ private final func EDGEmapTryTravelOut() -> Bool {
 // left button, so a release cannot tell a click from a drag's end.
 @wrapMethod(WorldMapMenuGameController)
 private final func HandlePressInput(e: ref<inkPointerEvent>) -> Void {
+  // While the message shows, a press is the message's: the map must not start a drag or a travel.
+  if IsDefined(this.edgemapNotice) {
+    return;
+  };
   if e.IsAction(n"click") || e.IsAction(n"world_map_menu_move_mouse") || e.IsAction(n"world_map_menu_fast_travel") {
     let map = EDGEmapSystem.Get().MapOf(this.GetRootWidget());
     if IsDefined(map) {

@@ -210,25 +210,47 @@ export function activate(context: vscode.ExtensionContext): void {
     if (!s || sel?.kind !== "district") return;
     const d = s.map.districts.find((x) => x.id === sel.id);
     if (!d) return;
-    const NEW = "$new";
-    const items = [
-      ...s.map.gangs.filter((g) => !d.gangs.includes(g.id)).map((g) => ({ label: g.name || g.id, id: g.id })),
-      { label: "$(add) New gang or faction...", id: NEW },
-    ];
-    const pick = await vscode.window.showQuickPick(items, { title: `A gang that operates in ${d.name}` });
-    if (!pick) return;
-    let gang = pick.id;
-    if (gang === NEW) {
-      const name = await vscode.window.showInputBox({ title: "New gang or faction", prompt: "Its name" });
-      if (!name?.trim()) return;
-      await s.update((map) => {
-        const r = addGang(map, name.trim());
-        gang = r.id;
-        return setGangInDistrict(r.map, d.id, r.id, true);
+    // One box does both: pick a gang the map has, or type a new gang's name and press Enter. The
+    // "new" row always shows, so a typed name that matches no gang still has a row for Enter.
+    type Row = vscode.QuickPickItem & { id?: string };
+    const NEW_LABEL = "$(add) New gang or faction";
+    const others: Row[] = s.map.gangs.filter((g) => !d.gangs.includes(g.id)).map((g) => ({ label: g.name || g.id, id: g.id }));
+    const fresh: Row = { label: `${NEW_LABEL}...`, alwaysShow: true };
+    const picked = await new Promise<{ id?: string; name?: string } | undefined>((resolve) => {
+      const box = vscode.window.createQuickPick<Row>();
+      box.title = `A gang that operates in ${d.name}`;
+      box.placeholder = others.length ? "Pick a gang, or type a new gang's name and press Enter" : "Type the new gang's name and press Enter";
+      box.items = [...others, fresh];
+      box.onDidChangeValue((value) => {
+        const typed = value.trim();
+        fresh.label = typed ? `${NEW_LABEL}: ${typed}` : `${NEW_LABEL}...`;
+        box.items = [...others, fresh];
       });
-    } else {
+      let done = false;
+      box.onDidAccept(() => {
+        const row = box.selectedItems[0] ?? box.activeItems[0];
+        done = true;
+        resolve(row?.id ? { id: row.id } : { name: box.value.trim() });
+        box.hide();
+      });
+      box.onDidHide(() => {
+        if (!done) resolve(undefined);
+        box.dispose();
+      });
+      box.show();
+    });
+    if (!picked) return;
+    if (picked.id) {
+      const gang = picked.id;
       await s.update((map) => setGangInDistrict(map, d.id, gang, true));
+      return;
     }
+    const name = picked.name || (await vscode.window.showInputBox({ title: "New gang or faction", prompt: "Its name" }))?.trim();
+    if (!name) return;
+    await s.update((map) => {
+      const r = addGang(map, name);
+      return setGangInDistrict(r.map, d.id, r.id, true);
+    });
   });
 
   register("edgemap.removeGangFromDistrict", async (arg?: Node) => {

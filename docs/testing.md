@@ -12,8 +12,8 @@ Every test of EDGEmap, with its steps for running again and each run's result. H
 |---|---|
 | `npm run typecheck` | The extension's types |
 | `npm run build` | The bundle |
-| `tools\check-scripts.ps1 -Scripts <a baked project's source\resources\r6\scripts\EDGEmap>` | The framework's script and a baked map's, compiled with redscript-cli beside Codeware and with the game's own compiler. By hand, after any change to `framework\scripts\EDGEmap.reds` or `src\bake\script.ts`: one compile error stops every script in the game. Run on 2026-12-11 against game 2.51's script cache, on the baked Hong Kong project: 0 errors with redscript-cli beside Codeware and with scc.exe |
-| `npm test` | Unit tests in `test/` (52, with where an icon's picture is kept, two map files with one id, the starter's zip reader and the assistant tools' logic: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; where a dragged marker lands under each of the three height rules; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
+| `tools\check-scripts.ps1 -Scripts <a baked project's source\resources\r6\scripts\EDGEmap>` | The framework's script and a baked map's, compiled with redscript-cli beside Codeware and with the game's own compiler. By hand, after any change to `framework\scripts\EDGEmap.reds` or `src\bake\script.ts`: one compile error stops every script in the game. Run on 2026-12-13 against game 2.51's script cache after the fix to the map's message (0 errors with both), and on 2026-12-11 against game 2.51's script cache, on the baked Hong Kong project: 0 errors with redscript-cli beside Codeware and with scc.exe |
+| `npm test` | Unit tests in `test/` (54, with a map's file moved into its project, where an icon's picture is kept, two map files with one id, the starter's zip reader and the assistant tools' logic: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; where a dragged marker lands under each of the three height rules; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
 
 The MCP server (`packages/edgemap-mcp`) was driven as an MCP client over stdio on 2026-12-10, on a scratch folder (21 checks): its eight tools listed, four marked read only; a map made, changed by seven changes in one call, a faulty list leaving the file untouched; an SVG icon saved and shown back, a picture copied in from outside, a script in an SVG refused; the icon sheet; and a real bake through REDbridge 0.23.0 that wrote the map with its icon atlas and a script naming the icon and the ground's tag. No assistant has used it on a real map yet.
 
@@ -47,7 +47,22 @@ In VS Code with the EDGEmap repo open: F5, **Run EDGEmap**. In the new window, o
 | 16 | Save (Ctrl+S; a new map asks where), close the editor, open the file again from the Maps view | Everything is back as saved |
 | 17 | Right-click the map file in the Explorer, **Open With...**, Text Editor; change a marker's name there | The map editor follows the text |
 
-Not run by the owner yet.
+**The owner's run, 2026-12-12** (a local build of main, a new map `new_map.edgemap.json` kept in Documents, the eight Hong Kong models): all 17 steps as written. **Passed.** Two things seen, both fixed on 2026-12-13 and waiting for a short recheck (below):
+
+| Seen | What it was | Fix |
+|---|---|---|
+| Adding a gang from the district's button in the Districts view could not be finished with Enter | The button opens a list of the map's gangs with a row "New gang or faction...". A name typed into that list's box matched no row, so Enter had nothing to pick | One box does both now: pick a gang, or type a new gang's name and press Enter. The "new" row always shows and names what was typed |
+| After Add to Project the map's own file was not in the project, so it could not be found there to open again | The map was kept in Documents and added to a project in another folder (the workspace's). Add to Project wrote the game files into the project and left the map where it was | Add to Project asks first, when the map's file lies outside the project: **Move It Into the Project** (the file moves after the bake, its icons' pictures with it, and opens from there) or **Leave It Where It Is** |
+
+**Recheck of the two fixes (not run):**
+
+| Step | Do | Should show |
+|---|---|---|
+| 1 | With a district in the map, press the add-a-gang button on its row in the Districts view, type a new name and press Enter | The gang is made and listed under the district |
+| 2 | The same button on another district: pick the gang from the list with Enter | It is listed under that district too |
+| 3 | Make a new map saved outside any project (Documents), with one model. With a project folder open in the window, press **Add to Project** | A question names the map and the project, with **Move It Into the Project** and **Leave It Where It Is** |
+| 4 | **Move It Into the Project** | After the bake the map opens from the project's folder; the file is gone from Documents; the Project view lists the map with its file; the Maps view lists it |
+| 5 | Press **Add to Project** again | No question this time |
 
 **Script run, night of 2026-12-04, by EDGEweb's session** (a scratch clone of main at 5509c24, EDGEmap 0.2.0, as a development path in VS Code on a scratch profile; real mouse events on the canvas): all 17 steps as expected. This is the extension's first run inside VS Code. It does not stand in for the owner's test: step 3's question, whether the look is close enough to the game's map, is the owner's.
 
@@ -75,7 +90,12 @@ After the editor's own test above. In VS Code with the EDGEmap repo open: F5, **
 | 8 | Remove one model from the map (the water), press **Add to Project** again | Eight mesh files: the water's is gone from the folder |
 | 9 | Undo the removal (Ctrl+Z), save, **Add to Project** once more | Nine again |
 
-Not run by the owner yet.
+**The owner's run, 2026-12-12** (the same sitting as the editor's test, on the owner's own new map from that test and the project `Documents\EDGEmap_Tests`, not on the Hong Kong test project): the bake ran and wrote its files (nine mesh files, the map entity, the map screen, the icons, the scripts; read from the project's folder on 2026-12-13). **Passed**, with two notes:
+
+| Step | Seen | What it is |
+|---|---|---|
+| 2 | Place in the world read 0, 0, 0 | As built: the run was on a new map, and a new map starts at 0, 0, 0 with **V can stand in this place** off. The step's -12000, 0, 30 is what the Hong Kong test project's map holds |
+| 4 | A second Add to Project "adds copies of all the files again" | A second press writes every file again over the first set: the project holds one set (checked in the folder: nine mesh files, one of each). Writing only what changed is not built. Open: whether the owner meant the time it takes, or saw doubled files somewhere |
 
 **Script run, night of 2026-12-04, by EDGEweb's session** (the same set-up as the editor's test above; a scratch project holding a copy of `hongkong.cpmodproj` and `hongkong.edgemap.json` with an empty `source`; REDbridge 0.22.0; the game not started; nothing packed or deployed): all 9 steps as expected.
 

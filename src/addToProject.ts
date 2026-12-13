@@ -7,6 +7,7 @@ import frameworkScript from "../framework/scripts/EDGEmap.reds";
 import { BridgeClient, findBridge, findGame, isGameFolder } from "./bridge";
 import { bake, findProject, newProject, type BakeResult } from "./bake/bake";
 import type { MapSession } from "./session";
+import { isInside, moveMapFile, movedPath } from "./moveMap";
 
 export class Baker implements vscode.Disposable {
   private bridge: BridgeClient | undefined;
@@ -98,6 +99,20 @@ export class Baker implements vscode.Disposable {
     const mapFile = session.document.uri.fsPath;
     const project = await this.project(mapFile);
     if (!project) return;
+    // A map kept outside the project it goes into: the project would hold its game files and not
+    // the map itself, so the map would not be found there again. Asked before the bake's minute.
+    let moveIn = false;
+    if (!isInside(project, mapFile)) {
+      const move = "Move It Into the Project";
+      const pick = await vscode.window.showInformationMessage(
+        `This map's file is outside the project it is added to.\n\nThe map: ${mapFile}\nThe project: ${project}\n\nMove the map's file into the project, so the project holds the map and lists it for editing?`,
+        { modal: true },
+        move,
+        "Leave It Where It Is",
+      );
+      if (!pick) return;
+      moveIn = pick === move;
+    }
     const bridge = await this.client();
     if (!bridge) return;
     const map = session.map;
@@ -122,6 +137,7 @@ export class Baker implements vscode.Disposable {
           });
         },
       );
+      if (moveIn) await this.moveIn(mapFile, project);
       this.report(result, project);
     } catch (e) {
       this.output.appendLine(`Add to Project failed: ${(e as Error).message}`);
@@ -130,6 +146,25 @@ export class Baker implements vscode.Disposable {
       if (pick) this.output.show();
     } finally {
       this.busy = false;
+    }
+  }
+
+  /** Moves the map's file into the project and opens it from there. */
+  private async moveIn(mapFile: string, project: string): Promise<void> {
+    try {
+      if (fs.existsSync(movedPath(mapFile, project))) throw new Error(`a file named ${path.basename(mapFile)} is in the project already`);
+      for (const group of vscode.window.tabGroups.all) {
+        for (const tab of group.tabs) {
+          const input = tab.input;
+          if ((input instanceof vscode.TabInputCustom || input instanceof vscode.TabInputText) && input.uri.fsPath === mapFile) await vscode.window.tabGroups.close(tab);
+        }
+      }
+      const moved = moveMapFile(mapFile, project);
+      this.output.appendLine(`Moved the map's file into the project: ${moved}`);
+      await vscode.commands.executeCommand("edgemap.openMap", vscode.Uri.file(moved));
+    } catch (e) {
+      this.output.appendLine(`The map's file was not moved into the project: ${(e as Error).message}`);
+      void vscode.window.showWarningMessage(`The map's file was not moved into the project, and stays at ${mapFile}: ${(e as Error).message}`);
     }
   }
 
