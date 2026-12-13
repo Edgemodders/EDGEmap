@@ -253,6 +253,23 @@ The new step 2 was run the same night at cb8cbf8 on a fresh profile: no tab, "No
 
 Passed: steps 1 to 6 as expected by script, step 7 by the owner.
 
+### EDGEmap from a local build, with the real starter (EDGEmap 0.2.0, the last test before its first release)
+
+The extension as a player gets it: installed from its VSIX, not run from the repo, fetching the starter from the Hong Kong mod's release (out since 2026-12-13). Editor only, no game.
+
+Before: `edgemap-0.2.0.vsix` at the repo's root (built from main on 2026-12-13 with `npm run package`). In VS Code: Extensions view, `...`, **Install from VSIX**, and pick it. In Settings, **EDGEmap: Starter** must be empty.
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | Open a new VS Code window with no folder, and click the EDGEmap icon in the activity bar | The side bar with its views; no map opens |
+| 2 | In the Maps view's menu, **Open the Hong Kong Starter**, and pick an empty folder | A progress note while about 32 MB is fetched from GitHub, then a `HongKong` folder there and the map opens: the city, five districts with their badges, three gangs, eleven markers (nine fast travel points) |
+| 3 | Look: is it the Hong Kong map as you know it from the game's map screen? | Yes |
+| 4 | Click **Open the Project Folder** in the message, then look at the Project view | The folder opens; the Project view lists Hong Kong as not added yet |
+| 5 | Press **Add to Project** | About a minute of progress notes, then a message: 9 mesh files, 5 districts. The Project view lists the map's files |
+| 6 | Uninstall the extension when done, if you want the repo's F5 runs to be the only EDGEmap again | |
+
+Not run.
+
 ### Icons, clashing ids and the side bar (EDGEmap 0.2.0, on main)
 
 The three choices the owner made on 2026-12-09, built on 2026-12-10. F5, **Run EDGEmap**, with a scratch folder open that holds no map.
