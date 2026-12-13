@@ -6,7 +6,9 @@
 # Output (committed):
 #   docs/assets/brand/banner.png   2560 x 640  (1280 x 320 at 2x), README header
 #   docs/assets/brand/social.png   1280 x 640, upload in Settings > General > Social preview
-#   docs/assets/brand/nexus.png    1280 x 640, the Nexus page's primary image (room for the header)
+#   docs/assets/brand/nexus-base.png  1280 x 640, the Nexus picture without its header (room left at the top)
+#   docs/assets/brand/nexus.png    is NOT drawn here: it is the owner's own picture, nexus-base.png with the
+#                                  EDGEMODDERS header added by hand, and the Nexus page's primary image
 #   docs/assets/brand/badges/*.svg
 #   docs/assets/brand/icon.png           256 x 256, app and site icon
 
@@ -43,7 +45,7 @@ function Render($query, $file, $width, $height, $scale) {
 
 Render 'banner' 'banner.png' 1280 320 2
 Render 'social' 'social.png' 1280 640 1
-Render 'nexus' 'nexus.png' 1280 640 1
+Render 'nexus' 'nexus-base.png' 1280 640 1
 
 # Square icon, 256 x 256 with transparent cut corners.
 $iconUrl = 'file:///' + ((Join-Path $PSScriptRoot 'icon.html') -replace '\\', '/')

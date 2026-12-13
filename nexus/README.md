@@ -24,7 +24,7 @@ From the first release on, that box uploads each release: the zip as the main fi
 | Brief overview | To write with the first release (255 characters at most) |
 | Author | Edgemodders |
 | Language | English |
-| Primary image | `docs/assets/brand/nexus.png` (the social layout with room for the EDGEmodders header the owner adds by hand), or `social.png` |
+| Primary image | `docs/assets/brand/nexus.png` (the owner's picture: `nexus-base.png`, which `render.ps1` draws, with the EDGEmodders header added by hand) |
 | Requirements | Off-site: VS Code 1.90 or later (or VSCodium, or EDGEkit). REDnode, once the extension needs it |
 | Permissions | MIT: open source, free to modify and redistribute with the license notice |
 | Tags | To choose with the first release |
