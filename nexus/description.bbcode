@@ -2,25 +2,45 @@
 
 [center][size=5][b][color=#fcee0a]Map making for Cyberpunk 2077, in VS Code.[/color][/b][/size][/center]
 
-[center]Lay roads and place buildings on a city map, bake it into a mod, and walk it in the game.[/center]
+[center]Make a new city for the game's map screen from 3D models, markers, districts and gangs, and bake it into a mod.[/center]
 [center][/center]
 [center][size=3]One of the VS Code tools from the Edgemodders community. They all work together, with optional AI assistants.[/size][/center]
 [line]
 
-[quote][size=4][b][color=#fcee0a]STATUS: (STATUS)[/color][/b][/size]
-(A draft: this text is filled in before the first release, when there is something to install.)
-[b]This is not a game mod.[/b] It is an extension for VS Code, so install it there, not with Vortex.[/quote]
+[quote][size=4][b][color=#fcee0a]STATUS: 0.2.0, the first release, tested on game 2.51[/color][/b][/size]
+The map editor and Add to Project: a map of your own on the game's map screen, beside Night City's.
+[b]This is not a game mod.[/b] It is an extension for VS Code, so install it there, not with Vortex: search for EDGEmap in VS Code's Extensions view, or install the VSIX from this page's download.[/quote]
+[img]https://staticdelivery.nexusmods.com/mods/3333/images/41085/41085-1797179352-1730016081.gif[/img]
+[img]https://staticdelivery.nexusmods.com/mods/3333/images/41085/41085-1797180510-1441426422.gif[/img]
 
-(SCREENSHOT)
-
+Build it with [url=https://www.nexusmods.com/cyberpunk2077/mods/36627]EDGEbuilder[/url]
+[img width=801]https://staticdelivery.nexusmods.com/mods/3333/images/41085/41085-1797181007-117474796.jpg[/img]
 [size=5][b][color=#fcee0a]What EDGEmap is[/color][/b][/size]
 
 EDGEmap is built by [url=https://edgemodders.ai/]EDGEmodders[/url], a modding community whose idea is simple: [b]anyone can mod[/b]. It is for making new maps: a city on the game's map screen, and the same city as a place V can walk.
 
+[size=5][b][color=#fcee0a]What it does[/color][/b][/size]
+[list]
+[*][b]A map editor in VS Code.[/b] A map opens on an empty plane the size of the game's map. Load GLB models and they are drawn in the game map's look: pink buildings, teal roads, dark terrain and water.[/*]
+[*][b]Markers.[/b] The game's own marker kinds, in its filter groups: fast travel points, vendors, quests and the rest. Click to place, drag to move.[/*]
+[*][b]Districts and gangs.[/b] Draw a district's outline, then name it, colour it and give it an icon. Give each gang a name and an icon, and list it in the districts it operates in.[/*]
+[*][b]Add to Project.[/b] One button bakes the map into a WolvenKit project, ready to pack and deploy: its meshes with the game's map materials, its own copy of the game's map screen, its markers, districts and gangs. In the game, the hub's MAP cell becomes MAPS, with your map beside Night City's.[/*]
+[*][b]A place V can stand.[/b] A map has a place in the world. Switch on "V can stand in this place" and a fast travel marker takes V there.[/*]
+[*][b]The Hong Kong starter.[/b] One command fetches a finished map's project to look round and change: the [url=https://www.nexusmods.com/cyberpunk2077/mods/41086]Hong Kong[/url] mod's own.[/*]
+[*][b]For AI assistants.[/b] An MCP server lets an assistant read and change a map, draw its icons and run Add to Project.[/*]
+[/list]
+[size=5][b][color=#fcee0a]What it needs[/color][/b][/size]
+[list]
+[*]VS Code 1.90 or later.[/*]
+[*]For Add to Project: REDbridge, which [url=https://www.nexusmods.com/cyberpunk2077/mods/35421]REDcode[/url] or [url=https://www.nexusmods.com/cyberpunk2077/mods/35420]EDGEdeck[/url] fetch by themselves.[/*]
+[*]In the game, for a baked map: redscript, Codeware and TweakXL.[/*]
+[/list]
+[b]Good to know:[/b] a baked map replaces the game's menu list to add its screen, so one map mod at a time for now. Roads and buildings laid in the editor, and the in-game app, come later.
+
+[youtube]DymBvSOmEEk[/youtube]
 [size=5][b][color=#fcee0a]Links[/color][/b][/size]
 [list]
-[*][url=https://edgemodders.github.io/EDGEmap/]Docs[/url]
-[*][url=https://github.com/Edgemodders/EDGEmap]Source and issues[/url]
+[*][url=https://edgemodders.github.io/EDGEmap/]Docs[/url][/*]
+[*][url=https://github.com/Edgemodders/EDGEmap]Source and issues[/url][/*]
 [/list]
-
 [size=2]Not affiliated with CD Projekt RED. MIT licence.[/size]

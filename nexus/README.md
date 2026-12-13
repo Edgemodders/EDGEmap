@@ -4,13 +4,13 @@ The source of EDGEmap's Nexus Mods page lives here, so updates are edits in the 
 
 | File | What it is |
 |---|---|
-| `description.bbcode` | The page's description, in Nexus's BBCode. A draft: placeholders in parentheses (STATUS, SCREENSHOT) are filled in before the first release |
+| `description.bbcode` | The page's description, in Nexus's BBCode. Written for the first release on 2026-12-13, over the owner's page (their two GIFs, picture, video and the EDGEbuilder line kept) |
 | `nexus.json` | The main file's upload settings (`upload`); after the page exists, its number as `"page"`, and after a pull the ids found and the hash of the description last pulled |
 | `README.md` | This page: the other fields of the Nexus form, the download file, and how to update |
 
 ## The page
 
-**The page is mod 41085**, made by the owner on 2026-12-10 and pulled the same day (`npm run nexus:pull`). The live description was Nexus's empty template, so `description.bbcode` here keeps the draft. Nothing has been pushed.
+**The page is mod 41085**, made by the owner on 2026-12-10 and pulled the same day (`npm run nexus:pull`). The owner then put the draft on the page (named Map Editor there) with two GIFs, a picture and a video; pulled again on 2026-12-13 and written for the first release. The tool has no push of a description alone: the release run pushes it with the file.
 
 From the first release on, that box uploads each release: the zip as the main file (the first one on a new page, then a new version with the old one archived), the version's changelog, and `description.bbcode`. It stops first if the description was edited on Nexus since the last pull: then `npm run nexus:pull`, merge with `git diff nexus/`, commit, and run it again.
 
