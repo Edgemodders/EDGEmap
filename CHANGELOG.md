@@ -10,6 +10,10 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+**Fixed**
+
+- **Fit**, and the view after **Load model**, show the whole map in a tilted view. The near edge ran off the bottom of the editor, more so after turning the view.
+
 ## 0.2.0 (2026-12-13)
 
 <!-- nexus

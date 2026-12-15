@@ -757,9 +757,17 @@ function frame(x0: number, y0: number, x1: number, y1: number): void {
   rig.y = (y0 + y1) / 2;
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const tanH = tanV * camera.aspect;
-  const across = Math.max(x1 - x0, 50) / 2 / tanH;
-  const along = (Math.max(y1 - y0, 50) * (rig.top ? 1 : 0.8)) / 2 / tanV;
-  rig.dist = THREE.MathUtils.clamp(Math.max(across, along) * 1.12, 60, 120000);
+  // The box's half sizes as the camera sees them: across the view, and along it on the ground.
+  const sx = Math.max(x1 - x0, 50) / 2, sy = Math.max(y1 - y0, 50) / 2;
+  const yw = THREE.MathUtils.degToRad(rig.top ? 0 : rig.yaw);
+  const w = sx * Math.abs(Math.cos(yw)) + sy * Math.abs(Math.sin(yw));
+  const d = sx * Math.abs(Math.sin(yw)) + sy * Math.abs(Math.cos(yw));
+  // In a tilted view the near edge sits closer to the camera than the middle, so it needs more
+  // distance than the box's size alone says: far enough for its height, and for its width there.
+  const p = THREE.MathUtils.degToRad(rig.top ? 89.99 : rig.pitch);
+  const forNear = d * (Math.sin(p) / tanV + Math.cos(p));
+  const forWidth = w / tanH + d * Math.cos(p);
+  rig.dist = THREE.MathUtils.clamp(Math.max(forNear, forWidth) * 1.08, 60, 120000);
   applyCamera();
 }
 
