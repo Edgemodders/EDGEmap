@@ -15,6 +15,7 @@ import { districtAt, newMap } from "../model";
 import { groupOfType, markerType } from "../markerTypes";
 import { partKind } from "../kinds";
 import { MAP_CSS } from "./style";
+import { showHits } from "./hit";
 
 declare function acquireVsCodeApi(): { postMessage(m: unknown): void; getState(): any; setState(s: unknown): void };
 const vscode = acquireVsCodeApi();
@@ -41,6 +42,7 @@ const LOOK = {
 const style = document.createElement("style");
 style.textContent = MAP_CSS;
 document.head.appendChild(style);
+showHits();
 document.body.innerHTML = `
 <canvas id="view"></canvas>
 <div id="overlay"></div>
@@ -52,7 +54,7 @@ document.body.innerHTML = `
   <button id="top" title="Look straight down, north up">Top-down</button>
   <button id="fit" title="Show the whole map">Fit</button>
   <span class="gap"></span>
-  <button data-command="edgemap.addToProject" class="primary" title="Bake the map into its mod project: its meshes, its screen, its markers, districts and gangs">Add to Project</button>
+  <button data-command="edgemap.addToProject" class="main" title="Bake the map into its mod project: its meshes, its screen, its markers, districts and gangs">Add to Project</button>
 </div>
 <div id="banner" hidden></div>
 <div id="error" hidden></div>

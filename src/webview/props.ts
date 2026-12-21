@@ -3,6 +3,7 @@
 import type { District, Gang, MapFile, MapModel, Marker, Selection } from "../model";
 import type { MarkerGroup, MarkerType } from "../markerTypes";
 import { PROPS_CSS } from "./style";
+import { keepHits, showHits } from "./hit";
 
 declare function acquireVsCodeApi(): { postMessage(m: unknown): void };
 const vscode = acquireVsCodeApi();
@@ -22,6 +23,7 @@ interface Show {
 const style = document.createElement("style");
 style.textContent = PROPS_CSS;
 document.head.appendChild(style);
+showHits();
 const root = document.createElement("div");
 document.body.appendChild(root);
 
@@ -106,7 +108,7 @@ function groundRow(map: MapFile): HTMLElement {
 }
 
 function addToProject(): HTMLElement {
-  const b = el("button", {}, "Add to Project");
+  const b = el("button", { class: "main" }, "Add to Project");
   b.addEventListener("click", () => send({ type: "command", command: "edgemap.addToProject", args: [] }));
   return el("div", { class: "buttons" }, b);
 }
@@ -231,6 +233,8 @@ function render(s: Show): void {
     case "gang": nodes = gangSheet(s.item as Gang, s); break;
   }
   root.append(...nodes);
+  // A click's change comes back as a new sheet: the button clicked keeps its flash.
+  keepHits(root);
   if (field) (root.querySelector(`[data-field="${field}"]`) as HTMLElement | null)?.focus();
 }
 

@@ -9,11 +9,11 @@ body.placing #view { cursor: crosshair; }
 #overlay > * { position: absolute; left: 0; top: 0; pointer-events: auto; will-change: transform; }
 #toolbar { position: absolute; left: 10px; top: 10px; display: flex; gap: 4px; align-items: center; padding: 4px; background: rgba(11, 6, 8, 0.82); border: 1px solid rgba(242, 145, 156, 0.35); }
 #toolbar .gap { width: 10px; }
-#toolbar button { background: transparent; color: #f5dfe2; border: 1px solid transparent; padding: 4px 9px; font: inherit; cursor: pointer; }
-#toolbar button:hover { border-color: rgba(94, 246, 255, 0.7); color: #5ef6ff; }
-#toolbar button.on { background: rgba(94, 246, 255, 0.16); border-color: rgba(94, 246, 255, 0.7); color: #5ef6ff; }
-#toolbar button.primary { border-color: rgba(252, 238, 10, 0.6); color: #fcee0a; }
-#toolbar button.primary:hover { background: rgba(252, 238, 10, 0.14); border-color: #fcee0a; color: #fcee0a; }
+/* The toolbar's buttons: shapes here, states from media/buttons.css (hit.ts), so these stay below its weight. */
+:where(#toolbar) button { background: transparent; color: #f5dfe2; border: 1px solid transparent; padding: 4px 9px; font: inherit; cursor: pointer; }
+:where(#toolbar) button.main { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+/* The map is dark in every theme, so its buttons answer as on a dark theme. */
+html body, html body.vscode-light, html body.vscode-high-contrast-light { --edge-accent: #fcee0a; --edge-focus: #19f3ff; --vscode-editor-background: #0b0608; }
 #banner { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); max-width: 70%; padding: 6px 12px; background: rgba(11, 6, 8, 0.9); border: 1px solid #5ef6ff; color: #5ef6ff; text-align: center; }
 #error { position: absolute; left: 10px; right: 10px; bottom: 34px; padding: 6px 10px; background: rgba(60, 8, 12, 0.94); border: 1px solid #ff6b6b; color: #ffd1d1; }
 #coords { position: absolute; left: 10px; bottom: 8px; padding: 2px 6px; background: rgba(11, 6, 8, 0.7); font-family: var(--vscode-editor-font-family, monospace); color: #f2919c; }
@@ -53,8 +53,9 @@ textarea { min-height: 60px; resize: vertical; }
 .row .axis { display: flex; align-items: center; gap: 4px; }
 .row .axis span { color: var(--vscode-descriptionForeground); }
 input[type=color] { width: 44px; height: 26px; padding: 0; border: 1px solid var(--vscode-input-border, transparent); background: none; flex: none; }
-button { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: none; padding: 4px 10px; font: inherit; cursor: pointer; }
-button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+/* Shapes here, states from media/buttons.css (hit.ts). */
+button { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: 1px solid transparent; padding: 3px 9px; font: inherit; cursor: pointer; }
+button.main { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
 button.danger { margin-top: 16px; color: var(--vscode-errorForeground); background: transparent; border: 1px solid var(--vscode-errorForeground); }
 .icon { display: flex; align-items: center; gap: 8px; }
 .icon .pic { width: 44px; height: 44px; border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, #555)); display: flex; align-items: center; justify-content: center; background: #0b0608; flex: none; }
