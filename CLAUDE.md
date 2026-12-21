@@ -6,6 +6,8 @@ It is one of the Edgemodders repos, checked out side by side in `E:\Modding\Cybe
 
 ## Current status and next step
 
+- **After the release, 2026-12-14 to 2026-12-20:** the frameworks' 2.51 releases are out since 2026-12-14 (RED4ext 1.32.0, Codeware 1.22.0, TweakXL 1.13.0, ArchiveXL 1.29.0) and REDnode's first for 2.51 is 0.97.0; the owner decided mods need not wait longer. At the owner's yes on 2026-12-20 the README, the Marketplace text and the Nexus description name those versions, and the description was pushed to page 41085 and pulled again (the Marketplace text changes with the next release). EDGEmap's baked map has not run on those final builds, only on the owner's earlier 2.51 builds. The Nexus page is still unpublished: publishing is the owner's (dashboard MP11). The wiki section (ten pages, `../EDGEweb/docs/wiki/edgemap/`) is written for 0.2.0, with six editor shots taken by EDGEweb; the two game shots are the owner's. **On main, not released:** Fit and the view after Load model frame the whole map in a tilted or turned view (0c94d02; in 0.2.0 the near edge runs off the bottom; checked by a sum over 7,200 corners, not by hand in VS Code).
+
 - **Asked for by the owner on 2026-12-02:** the repo set up with everything a new extension gets, and a `packs` directory for app packs built and published apart, on top of a map framework that modders build REDnode tools on, EDGEmap's own in-game app being one of them. The framework is not defined yet.
 - **M0 done (2026-12-02), EDGEmap 0.0.1, not released:** the extension skeleton (the side bar's empty Maps view and **Open the Docs**), 2 unit tests, the Check, Release, Docs site and Verify publish tokens workflows, the brand (`tools/brand/`), the Nexus page source (`nexus/`, no page yet), `framework/` and `packs/` with their READMEs and `packs/edgemap/pack.json` (`"unreleased": true`, no app), the docs site and the design (draft 0, the direction).
 - **The owner's direction (2026-12-02), in the design:** two layers (the map stays an untextured low-poly model for the map screen; the playable city starts as its copy and is replaced piece by piece, placeholders where nothing is built yet); roads first, as a palette from Night City's own roads; EDGEmap does most of the map editing for laying roads onto the full-scale map. **The first milestone:** paint the roads on a map, add buildings, bake it, deploy it, and it shows up like Hong Kong and is playable.
@@ -64,6 +66,14 @@ The same as REDnode's:
 - Automated: `npm run typecheck`, `npm run build`, `npm test` (also the Check workflow on every push).
 - Hand tests: numbered steps the owner runs in VS Code (F5, **Run EDGEmap**) or in the game, written in docs/testing.md with what each step should show. Record every test's first run and later runs' results there, and keep the roadmap table in docs/index.md current.
 - A test in the game: give the owner a fixed order of numbered steps, naming every permission switch an app needs. The game needs about 12 to 16 GB of RAM.
+
+## Current Tests (the owner's page)
+
+The owner's word of 2026-12-14, agreed for this repo on 2026-12-20 (EDGEweb's CLAUDE.md, "Current Tests pages", has the full rule): the session that works on this repo keeps one private claude.ai artifact, **Current Tests** for EDGEmap and Hong Kong (https://claude.ai/artifact/7JxcG3bnRrNRd5ZJrsZ1Lg#edgemap, slug `3318bee2-d3c8-432a-8d79-9e97d174d875`), with a heading per tool (`id="edgemap"`, `id="hongkong"`).
+
+- It holds only the hand tests ready for the owner to run now (built, and deployed where the game is needed), each with its build versions, request numbers, dashboard ref (the test block's `id`), a "Before:" line and numbered steps (Do / Should see; a look step is **Look:** with one yes/no question), plus a count and an "Updated" date.
+- Republish it in the same turn a test is deployed, passes, fails or changes its steps. A passed test comes off, and a tool with none says so.
+- Its steps match docs/testing.md and the dashboard entry, whose `currentTests` field holds the page's address.
 
 ## Docs site
 

@@ -22,7 +22,7 @@ Under both is **a map framework** for REDnode: loading and showing maps, reading
 **[Docs](https://edgemodders.github.io/EDGEmap/)** &middot; [Design](docs/design.md) &middot; [Changelog](CHANGELOG.md) &middot; [Tests](docs/testing.md)
 
 > [!NOTE]
-> **Status: 0.2.0 released on 2026-12-13, tested on game 2.51**, the first release: the map editor and Add to Project. EDGEmap is on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Edgemodders.edgemap) and [Open VSX](https://open-vsx.org/extension/edgemodders/edgemap), and its MCP server on npm as `@edgemodders/edgemap-mcp`. The editor opens a map on an empty plane the size of the game's map, loads GLB models in the game map's look, and edits markers, districts and gangs; Add to Project bakes the map into a WolvenKit project, and in the game the hub's MAP cell becomes MAPS with the map beside Night City's. **Open the Hong Kong Starter** fetches a finished map, the [Hong Kong](https://github.com/Edgemodders/HongKong) mod's own. Roads and buildings laid in the editor, and the in-game app, come later ([design](docs/design.md), [tests](docs/testing.md)).
+> **Status: 0.2.0 released on 2026-12-13, tested on game 2.51**, the first release: the map editor and Add to Project. EDGEmap is on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Edgemodders.edgemap) and [Open VSX](https://open-vsx.org/extension/edgemodders/edgemap), and its MCP server on npm as `@edgemodders/edgemap-mcp`. The editor opens a map on an empty plane the size of the game's map, loads GLB models in the game map's look, and edits markers, districts and gangs; Add to Project bakes the map into a WolvenKit project, and in the game the hub's MAP cell becomes MAPS with the map beside Night City's. **Open the Hong Kong Starter** fetches a finished map, the [Hong Kong](https://github.com/Edgemodders/HongKong) mod's own. In the game a baked map needs redscript, Codeware and TweakXL: for game 2.51 that is RED4ext 1.32.0, Codeware 1.22.0 and TweakXL 1.13.0, or later (the tests ran on earlier 2.51 builds). Roads and buildings laid in the editor, and the in-game app, come later ([design](docs/design.md), [tests](docs/testing.md)).
 
 ## Repo layout
 
@@ -34,7 +34,7 @@ Under both is **a map framework** for REDnode: loading and showing maps, reading
 | `packs/` | App packs built on the framework, each with its own version, changelog and Nexus page. `edgemap`, the in-game half, is planned |
 | `test/` | Unit tests, `npm test` |
 | `docs/` | The docs site, published at https://edgemodders.github.io/EDGEmap/ |
-| `nexus/` | The extension's Nexus Mods page source and upload settings (the page exists since 2026-12-10; its number is not in yet) |
+| `nexus/` | The extension's Nexus Mods page source and upload settings (mod 41085, made on 2026-12-10; not published yet) |
 | `tools/` | `brand/` renders the banner, icon and badges; `release-notes.mjs` and `nexus-zip.mjs` serve the Release workflow; `release/readme-check.mjs` is shared with the other EDGE repos |
 
 ## Build

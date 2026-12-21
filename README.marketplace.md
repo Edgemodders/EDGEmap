@@ -15,7 +15,7 @@ What it does:
 What it needs:
 
 - For Add to Project: REDbridge, which REDcode or EDGEdeck fetch by themselves, and the game installed.
-- In the game, for a baked map: redscript, Codeware and TweakXL.
+- In the game, for a baked map: redscript, Codeware and TweakXL. For game 2.51 that is RED4ext 1.32.0, Codeware 1.22.0 and TweakXL 1.13.0, or later.
 
 Good to know: a baked map replaces the game's menu list to add its screen, so one map mod at a time for now. Tested on game 2.51. Roads and buildings laid in the editor, and an in-game app for REDnode, come later.
 
