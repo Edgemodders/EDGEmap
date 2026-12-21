@@ -155,16 +155,15 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
       return item;
     }
     if (node.kind === "projectShared") {
-      const item = new vscode.TreeItem(SHARED, this.narrow.filter ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
+      const item = new vscode.TreeItem(SHARED, vscode.TreeItemCollapsibleState.Collapsed);
       item.id = "projectShared";
       item.iconPath = new vscode.ThemeIcon("library");
       item.tooltip = "What Add to Project writes once for all of the project's maps: the game's menu list with an entry for each map, and the framework's script.";
-      return item;
+      return this.narrow.fold(item);
     }
     if (node.kind === "projectMap") {
       const m = node.map;
-      const open = this.narrow.filter ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
-      const item = new vscode.TreeItem(m.name, m.baked ? open : vscode.TreeItemCollapsibleState.None);
+      const item = new vscode.TreeItem(m.name, m.baked ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
       // Two map files may share an id: each has its own row, told apart by its file.
       item.id = `projectMap:${m.id}:${m.mapFile ?? ""}`;
       const added = m.baked ? `in the project: ${m.meshes} mesh file${m.meshes === 1 ? "" : "s"}` : "not added yet";
@@ -185,7 +184,7 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
         : new vscode.ThemeIcon(m.baked ? "map-filled" : "map");
       item.contextValue = m.mapFile ? "projectMap" : "projectMapBaked";
       if (m.mapFile) item.command = { command: "edgemap.openMap", title: "Open", arguments: [vscode.Uri.file(m.mapFile)] };
-      return item;
+      return this.narrow.fold(item);
     }
     const f = node.item;
     const item = new vscode.TreeItem(f.label);

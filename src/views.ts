@@ -108,7 +108,7 @@ export class MapsView extends View {
       item.command = isActive
         ? selectCommand({ kind: "map", id: "" })
         : { command: "edgemap.openMap", title: "Open", arguments: [node.uri] };
-      return item;
+      return this.narrow.fold(item);
     }
     if (node.kind === "model" && active) {
       const m = active.map.models.find((x) => x.id === node.id);
@@ -195,7 +195,7 @@ export class MarkersView extends View {
       item.contextValue = "markerGroup";
       item.checkboxState = this.hub.hiddenGroups.has(g.id) ? vscode.TreeItemCheckboxState.Unchecked : vscode.TreeItemCheckboxState.Checked;
       item.tooltip = "Checked: this group's markers show on the map.";
-      return item;
+      return this.narrow.fold(item);
     }
     if (node.kind === "marker") {
       const m = map?.markers.find((x) => x.id === node.id);
@@ -260,7 +260,7 @@ export class DistrictsView extends View {
       item.iconPath = new vscode.ThemeIcon("symbol-namespace");
       item.contextValue = "district";
       item.command = selectCommand({ kind: "district", id: node.id });
-      return item;
+      return this.narrow.fold(item);
     }
     if (node.kind === "districtGang") {
       const g = map?.gangs.find((x) => x.id === node.gang);

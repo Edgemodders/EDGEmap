@@ -110,7 +110,7 @@ test("the manifest names every command the code registers, and the views it fill
   const registered = [...[...source.matchAll(/register\("(edgemap\.[A-Za-z]+)"/g)].map((m) => m[1]), ...narrowing].sort();
   const declared = pkg.contributes.commands.map((c: { command: string }) => c.command).sort();
   assert.deepEqual(registered, declared);
-  assert.ok(source.includes("register(`edgemap.${n.key}.filter`") && source.includes("{ n: markers.narrow, tree: markersTree, search: true }"));
+  assert.ok(source.includes("register(`edgemap.${n.key}.filter`") && source.includes("{ n: markers.narrow, tree: markersTree, p: markers, search: true }"));
   for (const v of pkg.contributes.views.edgemap) assert.ok(source.includes(`"${v.id}"`), v.id);
   assert.equal(pkg.contributes.customEditors[0].viewType, "edgemap.editor");
 });

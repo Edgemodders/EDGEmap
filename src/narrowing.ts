@@ -2,7 +2,7 @@
 // keeps what was typed, shows both states in the view's header (its description, and a Clear button for each through
 // the context keys edgemap.<view>.filtered and .searched), and says in the view which of the two emptied it.
 import * as vscode from "vscode";
-import { emptyNote, narrowedLabel, words } from "./narrow";
+import { emptyNote, narrowedLabel, rowOpen, words } from "./narrow";
 
 export class Narrowing {
   filter = "";
@@ -22,8 +22,27 @@ export class Narrowing {
     this.keys();
   }
 
-  attach(tree: vscode.TreeView<unknown>): void {
+  /** What the modder opened and folded by hand, by row id: outside any narrowing, and during the current one. */
+  private readonly kept = new Map<string, boolean>();
+  private readonly keptNarrowed = new Map<string, boolean>();
+
+  /** `idOf` gives a row's id, the one its tree item carries. */
+  attach(tree: vscode.TreeView<unknown>, idOf: (row: unknown) => string | undefined): vscode.Disposable[] {
     this.tree = tree;
+    const keep = (row: unknown, open: boolean) => {
+      const id = idOf(row);
+      if (id) (this.narrowed ? this.keptNarrowed : this.kept).set(id, open);
+    };
+    return [tree.onDidExpandElement((e) => keep(e.element, true)), tree.onDidCollapseElement((e) => keep(e.element, false))];
+  }
+
+  /** Gives a row with children its open or closed state back: VS Code forgets it once the row was hidden. */
+  fold(item: vscode.TreeItem): vscode.TreeItem {
+    const none = vscode.TreeItemCollapsibleState.None;
+    if (!item.id || item.collapsibleState === undefined || item.collapsibleState === none) return item;
+    const open = rowOpen(this.kept.get(item.id), this.keptNarrowed.get(item.id), item.collapsibleState === vscode.TreeItemCollapsibleState.Expanded, this.narrowed);
+    item.collapsibleState = open ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
+    return item;
   }
 
   get filterWords(): string[] {
@@ -51,6 +70,7 @@ export class Narrowing {
   }
 
   private keys(): void {
+    if (!this.narrowed) this.keptNarrowed.clear();
     void vscode.commands.executeCommand("setContext", `edgemap.${this.key}.filtered`, !!this.filter);
     void vscode.commands.executeCommand("setContext", `edgemap.${this.key}.searched`, !!this.search);
     void vscode.commands.executeCommand("setContext", `edgemap.${this.key}.narrowed`, this.narrowed);

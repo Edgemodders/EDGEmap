@@ -54,15 +54,17 @@ export function activate(context: vscode.ExtensionContext): void {
   const gangsTree = vscode.window.createTreeView("edgemap.gangs", { treeDataProvider: gangs });
 
   // Filter on every view, Search on Markers (src/narrowing.ts): edgemap.<view>.filter, .clearFilter, .search, .clearSearch.
+  // Each view also keeps its rows' open and closed state, which VS Code forgets for a row a filter has hidden.
   const narrowed = [
-    { n: maps.narrow, tree: mapsTree },
-    { n: project.narrow, tree: projectTree },
-    { n: markers.narrow, tree: markersTree, search: true },
-    { n: districts.narrow, tree: districtsTree },
-    { n: gangs.narrow, tree: gangsTree },
+    { n: maps.narrow, tree: mapsTree, p: maps },
+    { n: project.narrow, tree: projectTree, p: project },
+    { n: markers.narrow, tree: markersTree, p: markers, search: true },
+    { n: districts.narrow, tree: districtsTree, p: districts },
+    { n: gangs.narrow, tree: gangsTree, p: gangs },
   ];
-  for (const { n, tree, search } of narrowed) {
-    n.attach(tree as vscode.TreeView<unknown>);
+  for (const { n, tree, p, search } of narrowed) {
+    const provider = p as { getTreeItem(row: unknown): vscode.TreeItem };
+    context.subscriptions.push(...n.attach(tree as vscode.TreeView<unknown>, (row) => provider.getTreeItem(row).id));
     register(`edgemap.${n.key}.filter`, () => n.ask("filter"));
     register(`edgemap.${n.key}.clearFilter`, () => n.setFilter(""));
     if (search) {

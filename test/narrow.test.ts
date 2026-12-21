@@ -1,6 +1,18 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
-import { emptyNote, narrowedLabel, passesFilter, searchScore, words } from "../src/narrow";
+import { emptyNote, narrowedLabel, passesFilter, rowOpen, searchScore, words } from "../src/narrow";
+
+test("a row comes back from a filter as the modder left it, and shows open while narrowed", () => {
+  // Not narrowed: what was opened or folded by hand, else the row's own default.
+  assert.equal(rowOpen(undefined, undefined, true, false), true);
+  assert.equal(rowOpen(false, undefined, true, false), false, "folded by hand, it stays folded after the filter is cleared");
+  assert.equal(rowOpen(true, undefined, false, false), true, "opened by hand, it stays open after the filter is cleared");
+  // Narrowed: open, so the matches show, unless folded by hand during this narrowing.
+  assert.equal(rowOpen(false, undefined, false, true), true);
+  assert.equal(rowOpen(true, false, true, true), false);
+  // What was done during the narrowing does not outlast it: the caller forgets keptNarrowed when it ends.
+  assert.equal(rowOpen(false, true, true, false), false);
+});
 
 test("the words typed are split on spaces and lower-cased", () => {
   assert.deepEqual(words("  Star  FERRY "), ["star", "ferry"]);

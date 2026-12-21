@@ -32,6 +32,17 @@ export function searchScore(typed: string[], fields: readonly (string | undefine
   return typed.filter((w) => forms(w).some((f) => text.includes(f))).length;
 }
 
+/**
+ * Whether a row with children shows open. VS Code forgets a row's open or closed state once a filter or search has
+ * hidden it, so a view keeps what the modder opened and folded (`kept`, from its expand and collapse events) and
+ * gives it back when the row returns (EDGEfx's finding, efccda6). While narrowed, a row shows open, so its matches
+ * show, unless it was folded by hand during the narrowing (`keptNarrowed`, forgotten when the narrowing ends).
+ * `fallback` is the row's own default.
+ */
+export function rowOpen(kept: boolean | undefined, keptNarrowed: boolean | undefined, fallback: boolean, narrowed: boolean): boolean {
+  return narrowed ? keptNarrowed ?? true : kept ?? fallback;
+}
+
 /** What a view's header says of its Search and Filter, both at once. */
 export function narrowedLabel(filter: string, search: string, hits?: number): string {
   const parts: string[] = [];
