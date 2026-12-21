@@ -343,6 +343,22 @@ Checked without the editor on 2026-12-20: unit tests (`test/narrow.test.ts`: Fil
 
 With `box.show()` added in the script's scratch clone only, steps 5 to 11 all looked as written (pier: Fast travel "1 of 9" with Star Ferry Pier; `ferry zzz` and Escape; electronics with the filter on; each Clear keeping the other; Districts by 14k: Central and Mong Kok with 14K alone under each; a word no row holds in Maps, Gangs and Project). That says nothing of main until the rerun. Also seen: the Gangs filter does not look at the district names beside a gang (as the rule's "path or name" allows); straight after Top-down the map's south ran off the bottom until Fit; the Properties sheet's tick boxes are the browser's blue.
 
+**Steps 5 to 11 rerun by script, night of 2026-12-20, by EDGEweb's session** (main a68c2da, the same scratch clone fast-forwarded, EDGEkit, the HUD theme): **all as expected.** Every Filter and Search button opened its box at the first click.
+
+| Step | Seen |
+|---|---|
+| 5 | "Filter the Markers view"; from "pi" on only Fast travel "1 of 9" with Star Ferry Pier, the header `filter "pier"`, the line `Showing: filter "pier"`, Clear the Filter beside the funnel; Enter kept it |
+| 6 | `ferry zzz`: no rows and "No markers have every word of the filter "ferry zzz". Clear the Filter to see them all."; Escape put back `pier` |
+| 7 | `electronics`: "The search found 1, and none has every word of the filter "pier". Clear the Filter to see the hits.", both Clears in the header. The header read whole only with the pointer out of the view; with it in, beside the buttons, it was cut to `search "electroni...` |
+| 8 | Vendors "1 of 1" with Golden Arcade under `Showing: search "electronics": 1 hit` |
+| 9 | All 11 markers back, every group ticked as before, no header words, no line |
+| 10 | `14k`: Central and Mong Kok, 14K alone under each; `zzz`: "No districts have every word of the filter "zzz"...", and "No districts yet" did not show |
+| 11 | `zzz` in Maps, Gangs and Project: each said so, each with its own Clear the Filter |
+
+Extra tries, all as expected: words in either order; a search narrowed by a filter (`tsim`: 5 hits, then `road`: four, no row added); each Clear keeping the other; Escape for both; a search with no hits ("No markers found by the search "zzz"...", `search "zzz": 0 hits`); `pier` searched finds 2 (one by its description) where filtered it keeps one; the four tooltips. Seen: with both on and the pointer in the Markers view, the header shows only the search's word; the line above the rows reads whole (`Showing: search "tsim": 5 hits · filter "road"`). EDGEweb put that picture to the owner as a look, with whether the line above the rows becomes every tool's rule.
+
+With steps 1 to 4, 12 and 13 of the first run, **steps 1 to 13 ran as expected by script. Step 14 is left**: it needs VS Code 1.101 or later with AI features on, which EDGEkit is not.
+
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 
 **Dropped by the owner on 2026-12-12**, in favour of the Hong Kong mod's own test. Kept here for a later run on a plain test project.
