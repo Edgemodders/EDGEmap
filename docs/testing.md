@@ -306,14 +306,14 @@ Built on the night of 2026-12-20, for the rules every EDGE tool took that night:
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | Turn the view with the right button, then press **Fit**; then **Load model** and pick one of the map's GLBs again, and Ctrl+Z | Both times the whole map shows, tilted, the near edge inside the editor |
-| 2 | Point at each toolbar button, then click **Top-down** | Pointed at: a yellow border and words. A click: a short darker flash. **Top-down** stays marked (yellow border) while the view is straight down. **Add to Project** is filled in the theme's button colour |
+| 1 | **Load model** and pick one of the map's GLBs again, then Ctrl+Z; then turn the view with the right button and press **Fit** | Both times the whole map shows, tilted, the near edge inside the editor |
+| 2 | Point at each toolbar button, then click **Top-down** | Pointed at: a yellow border and words. A click: a stronger yellow fill for about 0.1 s. **Top-down** stays marked (yellow border) while the view is straight down. **Add to Project** is filled in the theme's button colour |
 | 3 | Press Tab until a toolbar button has the keyboard | A thin cyan ring set off by a gap, not yellow |
 | 4 | Select a district; in Properties, point at **Add a gang...**, click it and press Escape; then select the map itself and look at its **Add to Project** | **Add a gang...** turns yellow when pointed at and flashes at the click. The map sheet's **Add to Project** is filled, as the toolbar's |
-| 5 | In the Markers view's header, click the funnel (**Filter...**) and type `pier` | The view narrows as you type to the markers with "pier" in their name or group, in their groups. The header reads `filter "pier"`, a **Clear the Filter** button shows, each group reads "n of m". Enter keeps it |
+| 5 | In the Markers view's header, click the funnel (**Filter...**) and type `pier` | The view narrows as you type to the markers with "pier" in their name or group, in their groups. The header reads `filter "pier"` and a line above the rows `Showing: filter "pier"`, a **Clear the Filter** button shows, each group reads "n of m". Enter keeps it |
 | 6 | Click the funnel again, type `ferry zzz`, and press Escape | While typed, the view empties and says no markers have every word of the filter; Escape puts back `pier` |
 | 7 | Click the magnifier (**Search...**) and type `electronics` (only in Golden Arcade's description) | The header reads `search "electronics": 1 hit · filter "pier"`, and the view says the search found 1 and none has every word of the filter "pier", with a **Clear the Search** button beside **Clear the Filter** |
-| 8 | **Clear the Filter** | The filter goes and the search's hit stays: Golden Arcade under Vendors, the header `search "electronics": 1 hit` |
+| 8 | **Clear the Filter** | The filter goes and the search's hit stays: Golden Arcade under Vendors, the header and the line above the rows `search "electronics": 1 hit` |
 | 9 | **Clear the Search** | Every marker and every group is back, the header empty, the group checkboxes as before |
 | 10 | Filter the Districts view by a gang's name (`14k`, say) | The districts that gang operates in, each with that gang under it only. "No districts yet" never shows while a filter is on |
 | 11 | Filter the Maps, Gangs and Project views by a word none of their rows holds | Each says no rows have every word of the filter, and has its own **Clear the Filter** |
@@ -322,6 +322,26 @@ Built on the night of 2026-12-20, for the rules every EDGE tool took that night:
 | 14 | In VS Code 1.101 or later, open the Chat view's tools list (agent mode) | EDGEmap's eight map tools are listed under EDGEmap |
 
 Checked without the editor on 2026-12-20: unit tests (`test/narrow.test.ts`: Filter needs every word in any order and matches what was typed; Search takes any word, part of one and a plural, past the name; the header and the empty view's words; `test/model.test.ts`: every tree view has Filter and its Clear, Markers alone has Search). Not run inside VS Code yet. The list in step 12 is EDGEfx's, the pattern every EDGE tool keeps (checked against its description on 2026-12-21).
+
+**Script run, night of 2026-12-20, by EDGEweb's session** (main ff7ff68 as a development build in EDGEkit 1.143.2, the HUD theme, the Hong Kong starter from its v0.0.1 release, no REDbridge): **failed, steps 5 to 11.** The Filter and Search boxes never opened: `Narrowing.ask` made the box and never showed it. Fixed on main the same night (`box.show()`, see below), with the whole state also on a line above the rows, since the header cut it short beside its buttons; steps 5 to 11 to run again. A script run, not the owner's.
+
+| Step | Seen |
+|---|---|
+| 1 | As expected (Load model with `hk_water.glb` again, Ctrl+Z; the tab clean again). Run in the old order, Load model after Fit, so the view was already framed: the step now puts the turn and Fit last |
+| 2 | As expected: a yellow border and words when pointed at, Top-down kept its yellow border while straight down, Add to Project filled yellow with dark words. The flash was a stronger yellow fill, not a darker one: the step's words are corrected |
+| 3 | As expected: a thin cyan ring set off by a gap on Fit, Top-down keeping its yellow mark |
+| 4 | As expected |
+| 5 | **Not as expected:** the funnel (tooltip "Filter...") opened no box, three clicks; the + beside it worked |
+| 6 | Not run: no box |
+| 7 | **Not as expected:** the magnifier opened no box |
+| 8, 9 | Not run: no Clear button ever showed |
+| 10 | **Not as expected:** no box in Districts |
+| 11 | **Not as expected:** no box in Maps, Gangs or Project |
+| 12 | As expected: the four rows; the server file there, the same bytes as the build's |
+| 13 | As expected: an `edgemap` entry with `"command": "node"` and the server's path |
+| 14 | Not run: that EDGEkit has no chat set up. Outside the editor the server answered tools/list with its eight tools, as "edgemap" 0.2.1 |
+
+With `box.show()` added in the script's scratch clone only, steps 5 to 11 all looked as written (pier: Fast travel "1 of 9" with Star Ferry Pier; `ferry zzz` and Escape; electronics with the filter on; each Clear keeping the other; Districts by 14k: Central and Mong Kok with 14K alone under each; a word no row holds in Maps, Gangs and Project). That says nothing of main until the rerun. Also seen: the Gangs filter does not look at the district names beside a gang (as the rule's "path or name" allows); straight after Top-down the map's south ran off the bottom until Fit; the Properties sheet's tick boxes are the browser's blue.
 
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 

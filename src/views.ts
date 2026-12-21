@@ -163,7 +163,7 @@ export class MarkersView extends View {
 
   getChildren(node?: Node): Node[] {
     if (!this.hub.active) {
-      this.narrow.show(1);
+      this.narrow.show(-1);
       return [];
     }
     const { markers, hits } = this.shown();
@@ -232,7 +232,7 @@ export class DistrictsView extends View {
   getChildren(node?: Node): Node[] {
     const map = this.hub.active?.map;
     if (!map) {
-      this.narrow.show(1);
+      this.narrow.show(-1);
       return [];
     }
     if (!node) {
@@ -283,7 +283,7 @@ export class GangsView extends View {
   getChildren(node?: Node): Node[] {
     const map = this.hub.active?.map;
     if (!map || node) {
-      if (!node) this.narrow.show(1);
+      if (!node) this.narrow.show(-1);
       return [];
     }
     const words = this.narrow.filterWords;

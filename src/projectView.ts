@@ -130,13 +130,13 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
     if (node?.kind === "projectMap") return this.mapFiles(node.map);
     const c = this.contents();
     if (!c) {
-      if (!node) this.narrow.show(1);
+      if (!node) this.narrow.show(-1);
       return [];
     }
     if (node?.kind === "projectShared") return this.sharedFiles(c);
     if (node) return [];
     if (!c.maps.length && !c.shared.length) {
-      this.narrow.show(1);
+      this.narrow.show(-1);
       return [{ kind: "projectNote", text: `Nothing of EDGEmap's in ${c.name} yet: Add to Project puts a map here` }];
     }
     const words = this.narrow.filterWords;

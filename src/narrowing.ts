@@ -57,13 +57,21 @@ export class Narrowing {
   }
 
   /**
-   * Called as the view draws its top rows: `rows` is how many it shows, `hits` how many rows the search found
-   * before the filter (leave it out in a view without Search).
+   * Called as the view draws its top rows: `rows` is how many it shows (-1: nothing to show at all, no map or no
+   * project), `hits` how many rows the search found before the filter (leave it out in a view without Search).
    */
   show(rows: number, hits = 0): void {
     if (!this.tree) return;
-    this.tree.description = narrowedLabel(this.filter, this.search, this.search ? hits : undefined) || undefined;
-    this.tree.message = rows ? undefined : emptyNote(this.what, this.filter, this.search, hits);
+    if (rows < 0) {
+      // Nothing to show (no map open, no project): the view's welcome text speaks, not the narrowing.
+      this.tree.description = narrowedLabel(this.filter, this.search) || undefined;
+      this.tree.message = undefined;
+      return;
+    }
+    const state = narrowedLabel(this.filter, this.search, this.search ? hits : undefined);
+    this.tree.description = state || undefined;
+    // The header's words are cut short beside its buttons, so the whole state also stands above the rows.
+    this.tree.message = rows ? (state ? `Showing: ${state}` : undefined) : emptyNote(this.what, this.filter, this.search, hits);
   }
 
   /** "Filter..." or "Search...": a box that narrows the view as you type. Enter keeps it; Escape puts back what was. */
@@ -84,12 +92,14 @@ export class Narrowing {
       kept = true;
       box.hide();
     });
-    await new Promise<void>((resolve) =>
+    const closed = new Promise<void>((resolve) =>
       box.onDidHide(() => {
         if (!kept) set(before);
         box.dispose();
         resolve();
       }),
     );
+    box.show();
+    await closed;
   }
 }
