@@ -2,7 +2,7 @@
   "name": "edgemap",
   "displayName": "EDGEmap",
   "description": "Map making for Cyberpunk 2077: make a new city map from models, markers, districts and gangs, and bake it into a mod.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -94,7 +94,8 @@
     "viewsWelcome": [
       {
         "view": "edgemap.maps",
-        "contents": "No map is open.\n[Open the Map Editor](command:edgemap.open)\n[New Map](command:edgemap.newMap)\n[Open the Hong Kong Starter](command:edgemap.openStarter)\nThe starter is a finished map, fetched as a project you can change.\n[Read the docs](command:edgemap.openDocs)"
+        "contents": "No map is open.\n[Open the Map Editor](command:edgemap.open)\n[New Map](command:edgemap.newMap)\n[Open the Hong Kong Starter](command:edgemap.openStarter)\nThe starter is a finished map, fetched as a project you can change.\n[Read the docs](command:edgemap.openDocs)",
+        "when": "!edgemap.maps.narrowed"
       },
       {
         "view": "edgemap.project",
@@ -114,12 +115,12 @@
       {
         "view": "edgemap.districts",
         "contents": "No districts yet.\n[Draw a District](command:edgemap.drawDistrict)",
-        "when": "edgemap.hasMap"
+        "when": "edgemap.hasMap && !edgemap.districts.narrowed"
       },
       {
         "view": "edgemap.gangs",
         "contents": "No gangs or factions yet.\n[Add a Gang](command:edgemap.addGang)",
-        "when": "edgemap.hasMap"
+        "when": "edgemap.hasMap && !edgemap.gangs.narrowed"
       }
     ],
     "commands": [
@@ -233,6 +234,89 @@
         "title": "Add to Project",
         "category": "EDGEmap",
         "icon": "$(package)"
+      },
+      {
+        "command": "edgemap.connectAssistant",
+        "title": "Connect an Assistant (MCP)...",
+        "category": "EDGEmap"
+      },
+      {
+        "command": "edgemap.maps.filter",
+        "title": "Filter...",
+        "category": "EDGEmap",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgemap.maps.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEmap",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgemap.project.filter",
+        "title": "Filter...",
+        "category": "EDGEmap",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgemap.project.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEmap",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgemap.markers.search",
+        "title": "Search...",
+        "category": "EDGEmap",
+        "icon": "$(search)"
+      },
+      {
+        "command": "edgemap.markers.clearSearch",
+        "title": "Clear the Search",
+        "category": "EDGEmap",
+        "icon": "$(search-stop)"
+      },
+      {
+        "command": "edgemap.markers.filter",
+        "title": "Filter...",
+        "category": "EDGEmap",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgemap.markers.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEmap",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgemap.districts.filter",
+        "title": "Filter...",
+        "category": "EDGEmap",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgemap.districts.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEmap",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgemap.gangs.filter",
+        "title": "Filter...",
+        "category": "EDGEmap",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgemap.gangs.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEmap",
+        "icon": "$(clear-all)"
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "edgemap.mcp",
+        "label": "EDGEmap"
       }
     ],
     "configuration": {
@@ -311,9 +395,122 @@
         {
           "command": "edgemap.copyPath",
           "when": "false"
+        },
+        {
+          "command": "edgemap.maps.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.maps.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.project.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.project.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.markers.search",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.markers.clearSearch",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.markers.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.markers.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.districts.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.districts.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.gangs.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.gangs.clearFilter",
+          "when": "false"
         }
       ],
       "view/title": [
+        {
+          "command": "edgemap.maps.filter",
+          "when": "view == edgemap.maps",
+          "group": "navigation@5"
+        },
+        {
+          "command": "edgemap.maps.clearFilter",
+          "when": "view == edgemap.maps && edgemap.maps.filtered",
+          "group": "navigation@6"
+        },
+        {
+          "command": "edgemap.connectAssistant",
+          "when": "view == edgemap.maps",
+          "group": "z_assistant@1"
+        },
+        {
+          "command": "edgemap.project.filter",
+          "when": "view == edgemap.project",
+          "group": "navigation@5"
+        },
+        {
+          "command": "edgemap.project.clearFilter",
+          "when": "view == edgemap.project && edgemap.project.filtered",
+          "group": "navigation@6"
+        },
+        {
+          "command": "edgemap.markers.search",
+          "when": "view == edgemap.markers",
+          "group": "navigation@5"
+        },
+        {
+          "command": "edgemap.markers.clearSearch",
+          "when": "view == edgemap.markers && edgemap.markers.searched",
+          "group": "navigation@6"
+        },
+        {
+          "command": "edgemap.markers.filter",
+          "when": "view == edgemap.markers",
+          "group": "navigation@7"
+        },
+        {
+          "command": "edgemap.markers.clearFilter",
+          "when": "view == edgemap.markers && edgemap.markers.filtered",
+          "group": "navigation@8"
+        },
+        {
+          "command": "edgemap.districts.filter",
+          "when": "view == edgemap.districts",
+          "group": "navigation@5"
+        },
+        {
+          "command": "edgemap.districts.clearFilter",
+          "when": "view == edgemap.districts && edgemap.districts.filtered",
+          "group": "navigation@6"
+        },
+        {
+          "command": "edgemap.gangs.filter",
+          "when": "view == edgemap.gangs",
+          "group": "navigation@5"
+        },
+        {
+          "command": "edgemap.gangs.clearFilter",
+          "when": "view == edgemap.gangs && edgemap.gangs.filtered",
+          "group": "navigation@6"
+        },
         {
           "command": "edgemap.newMap",
           "when": "view == edgemap.maps",
@@ -342,22 +539,22 @@
         {
           "command": "edgemap.refreshProject",
           "when": "view == edgemap.project",
-          "group": "navigation"
+          "group": "navigation@1"
         },
         {
           "command": "edgemap.addMarker",
           "when": "view == edgemap.markers && edgemap.hasMap",
-          "group": "navigation"
+          "group": "navigation@1"
         },
         {
           "command": "edgemap.drawDistrict",
           "when": "view == edgemap.districts && edgemap.hasMap",
-          "group": "navigation"
+          "group": "navigation@1"
         },
         {
           "command": "edgemap.addGang",
           "when": "view == edgemap.gangs && edgemap.hasMap",
-          "group": "navigation"
+          "group": "navigation@1"
         }
       ],
       "view/item/context": [

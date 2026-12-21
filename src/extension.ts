@@ -12,6 +12,7 @@ import { MARKER_GROUPS, MARKER_TYPES, markerGroup } from "./markerTypes";
 import { Baker } from "./addToProject";
 import { ProjectView } from "./projectView";
 import { openStarter } from "./starter";
+import { connectAssistant, installServer, registerWithEditor } from "./mcp";
 
 /** The file a Project view row stands for. */
 function fileOf(arg: unknown): string | undefined {
@@ -37,6 +38,7 @@ function selectionOf(arg: unknown, hub: Hub): Selection | undefined {
 }
 
 export function activate(context: vscode.ExtensionContext): void {
+  const register = (id: string, fn: (...args: any[]) => unknown) => context.subscriptions.push(vscode.commands.registerCommand(id, fn));
   const hub = new Hub(context);
   const maps = new MapsView(hub);
   const markers = new MarkersView(hub);
@@ -50,6 +52,24 @@ export function activate(context: vscode.ExtensionContext): void {
   const markersTree = vscode.window.createTreeView("edgemap.markers", { treeDataProvider: markers, manageCheckboxStateManually: true });
   const districtsTree = vscode.window.createTreeView("edgemap.districts", { treeDataProvider: districts });
   const gangsTree = vscode.window.createTreeView("edgemap.gangs", { treeDataProvider: gangs });
+
+  // Filter on every view, Search on Markers (src/narrowing.ts): edgemap.<view>.filter, .clearFilter, .search, .clearSearch.
+  const narrowed = [
+    { n: maps.narrow, tree: mapsTree },
+    { n: project.narrow, tree: projectTree },
+    { n: markers.narrow, tree: markersTree, search: true },
+    { n: districts.narrow, tree: districtsTree },
+    { n: gangs.narrow, tree: gangsTree },
+  ];
+  for (const { n, tree, search } of narrowed) {
+    n.attach(tree as vscode.TreeView<unknown>);
+    register(`edgemap.${n.key}.filter`, () => n.ask("filter"));
+    register(`edgemap.${n.key}.clearFilter`, () => n.setFilter(""));
+    if (search) {
+      register(`edgemap.${n.key}.search`, () => n.ask("search"));
+      register(`edgemap.${n.key}.clearSearch`, () => n.setSearch(""));
+    }
+  }
 
   markersTree.onDidChangeCheckboxState((e) => {
     for (const [node, state] of e.items) {
@@ -79,13 +99,17 @@ export function activate(context: vscode.ExtensionContext): void {
     return hub.active;
   };
 
-  const register = (id: string, fn: (...args: any[]) => unknown) => context.subscriptions.push(vscode.commands.registerCommand(id, fn));
-
   register("edgemap.openDocs", () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL)));
 
   // Add to Project: the map in front, baked into its mod project (src/bake).
   const baker = new Baker();
   context.subscriptions.push(baker);
+
+  // EDGEmap's MCP server for assistants (src/mcp.ts): copied to its fixed path, offered to the editor's own agents.
+  const mcpLog = (line: string) => baker.output.appendLine(line);
+  installServer(context.extensionPath, mcpLog);
+  context.subscriptions.push(...registerWithEditor(String(context.extension.packageJSON.version ?? ""), mcpLog));
+  register("edgemap.connectAssistant", () => connectAssistant(context, baker.output));
   register("edgemap.addToProject", () => {
     const s = need();
     return s ? baker.run(s) : undefined;

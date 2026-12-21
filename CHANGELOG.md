@@ -10,6 +10,15 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+**New**
+
+- **Connect an Assistant (MCP)...** in the Maps view's ... menu: registers EDGEmap's MCP server with Claude Code, or copies the command or a JSON entry for another MCP client. In VS Code 1.101 and later, agents inside the editor see EDGEmap's tools by themselves.
+- **Filter...** (the funnel) on every view of EDGEmap's side bar: shows only the rows with every word you type in their name or path, keeping the tree. **Search...** (the magnifier) on the Markers view finds markers by any word, or part of one, in their name, kind, group or description. Both show in the view's header, each with its own Clear, and an empty view says which of the two emptied it.
+
+**Changed**
+
+- The editor's and Properties' buttons answer as in the other EDGE tools: yellow when pointed at, a short flash on each click, a cyan ring for the keyboard, and **Add to Project** as the filled main button.
+
 **Fixed**
 
 - **Fit**, and the view after **Load model**, show the whole map in a tilted view. The near edge ran off the bottom of the editor, more so after turning the view.

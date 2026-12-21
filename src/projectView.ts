@@ -7,6 +7,8 @@ import * as fs from "node:fs";
 import { findProject } from "./bake/bake";
 import { projectContents, type ProjectContents, type ProjectFile, type ProjectMap } from "./projectFiles";
 import type { Hub } from "./session";
+import { passesFilter } from "./narrow";
+import { Narrowing } from "./narrowing";
 
 export const REDcodeId = "edgemodders.redcode-cyberpunk";
 
@@ -25,9 +27,13 @@ export type ProjectNode =
   | { kind: "projectShared" }
   | { kind: "projectNote"; text: string };
 
+const SHARED = "Shared by every map";
+
 export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
   private readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.changed.event;
+  /** Filter only: the view lists files, with nothing beyond their names and paths to search. */
+  readonly narrow = new Narrowing("project", "rows", "Project", () => this.changed.fire());
   private redcodeDir: string | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private mapInFront = "";
@@ -107,19 +113,38 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
     return dir ? projectContents(dir) : undefined;
   }
 
+  /** A map's files that pass the filter, each matched with the map's name in its path. */
+  private mapFiles(map: ProjectMap): ProjectNode[] {
+    const words = this.narrow.filterWords;
+    return map.files
+      .filter((item) => passesFilter(words, [map.name, item.label, item.file]))
+      .map((item) => ({ kind: "projectFile", item, file: item.file, id: `${map.id}:${map.mapFile ?? ""}:${item.label}` }));
+  }
+
+  private sharedFiles(c: ProjectContents): ProjectNode[] {
+    const words = this.narrow.filterWords;
+    return c.shared.filter((item) => passesFilter(words, [SHARED, item.label, item.file])).map((item) => ({ kind: "projectFile", item, file: item.file, id: `shared:${item.label}` }));
+  }
+
   getChildren(node?: ProjectNode): ProjectNode[] {
-    if (node?.kind === "projectMap") {
-      return node.map.files.map((item) => ({ kind: "projectFile", item, file: item.file, id: `${node.map.id}:${node.map.mapFile ?? ""}:${item.label}` }));
-    }
+    if (node?.kind === "projectMap") return this.mapFiles(node.map);
     const c = this.contents();
-    if (!c) return [];
-    if (node?.kind === "projectShared") return c.shared.map((item) => ({ kind: "projectFile", item, file: item.file, id: `shared:${item.label}` }));
+    if (!c) {
+      if (!node) this.narrow.show(1);
+      return [];
+    }
+    if (node?.kind === "projectShared") return this.sharedFiles(c);
     if (node) return [];
     if (!c.maps.length && !c.shared.length) {
+      this.narrow.show(1);
       return [{ kind: "projectNote", text: `Nothing of EDGEmap's in ${c.name} yet: Add to Project puts a map here` }];
     }
-    const rows: ProjectNode[] = c.maps.map((map) => ({ kind: "projectMap", map, file: map.mapFile }));
-    if (c.shared.length) rows.push({ kind: "projectShared" });
+    const words = this.narrow.filterWords;
+    const rows: ProjectNode[] = c.maps
+      .filter((map) => passesFilter(words, [map.name, map.mapFile]) || this.mapFiles(map).length > 0)
+      .map((map) => ({ kind: "projectMap", map, file: map.mapFile }));
+    if (this.sharedFiles(c).length) rows.push({ kind: "projectShared" });
+    this.narrow.show(rows.length);
     return rows;
   }
 
@@ -130,7 +155,7 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
       return item;
     }
     if (node.kind === "projectShared") {
-      const item = new vscode.TreeItem("Shared by every map", vscode.TreeItemCollapsibleState.Collapsed);
+      const item = new vscode.TreeItem(SHARED, this.narrow.filter ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
       item.id = "projectShared";
       item.iconPath = new vscode.ThemeIcon("library");
       item.tooltip = "What Add to Project writes once for all of the project's maps: the game's menu list with an entry for each map, and the framework's script.";
@@ -138,7 +163,8 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
     }
     if (node.kind === "projectMap") {
       const m = node.map;
-      const item = new vscode.TreeItem(m.name, m.baked ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
+      const open = this.narrow.filter ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
+      const item = new vscode.TreeItem(m.name, m.baked ? open : vscode.TreeItemCollapsibleState.None);
       // Two map files may share an id: each has its own row, told apart by its file.
       item.id = `projectMap:${m.id}:${m.mapFile ?? ""}`;
       const added = m.baked ? `in the project: ${m.meshes} mesh file${m.meshes === 1 ? "" : "s"}` : "not added yet";

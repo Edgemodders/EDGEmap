@@ -13,7 +13,7 @@ Every test of EDGEmap, with its steps for running again and each run's result. H
 | `npm run typecheck` | The extension's types |
 | `npm run build` | The bundle |
 | `tools\check-scripts.ps1 -Scripts <a baked project's source\resources\r6\scripts\EDGEmap>` | The framework's script and a baked map's, compiled with redscript-cli beside Codeware and with the game's own compiler. By hand, after any change to `framework\scripts\EDGEmap.reds` or `src\bake\script.ts`: one compile error stops every script in the game. Run on 2026-12-13 against game 2.51's script cache after the fix to the map's message (0 errors with both; the fix passed in the game the same day, the HongKong repo's retest), and on 2026-12-11 against game 2.51's script cache, on the baked Hong Kong project: 0 errors with redscript-cli beside Codeware and with scc.exe |
-| `npm test` | Unit tests in `test/` (54, with a map's file moved into its project, where an icon's picture is kept, two map files with one id, the starter's zip reader and the assistant tools' logic: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; where a dragged marker lands under each of the three height rules; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
+| `npm test` | Unit tests in `test/` (60, with the side bar's Filter and Search, a map's file moved into its project, where an icon's picture is kept, two map files with one id, the starter's zip reader and the assistant tools' logic: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; where a dragged marker lands under each of the three height rules; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
 
 The MCP server (`packages/edgemap-mcp`) was driven as an MCP client over stdio on 2026-12-10, on a scratch folder (21 checks): its eight tools listed, four marked read only; a map made, changed by seven changes in one call, a faulty list leaving the file untouched; an SVG icon saved and shown back, a picture copied in from outside, a script in an SVG refused; the icon sheet; and a real bake through REDbridge 0.23.0 that wrote the map with its icon atlas and a script naming the icon and the ground's tag. No assistant has used it on a real map yet.
 
@@ -299,6 +299,29 @@ Checked without the editor on 2026-12-10: unit tests (`test/icon.test.ts`: a pic
 | 8 | With EDGEmap's side bar showing at the reload the first map opened by itself; with the Explorer showing, when the icon was clicked |
 
 All 8 steps as expected by script.
+
+### Filter, Search, the buttons and Connect an Assistant (EDGEmap 0.2.1, on main)
+
+Built on the night of 2026-12-20, for the rules every EDGE tool took that night: Search and Filter in the side bar's views (the owner's word of 2026-12-20, EDGEweb's `CLAUDE.md` under Conventions), EDGEfx's button states (its `media/buttons.css` at f48c8db, taken as it is) and **Connect an Assistant (MCP)...**. With them, the **Fit** fix of 2026-12-14. Editor only, no game. F5, **Run EDGEmap**, with a folder open that holds the Hong Kong starter (**Open the Hong Kong Starter**, or the `HongKong` folder it made before), and its map open.
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | Turn the view with the right button, then press **Fit**; then **Load model** and pick one of the map's GLBs again, and Ctrl+Z | Both times the whole map shows, tilted, the near edge inside the editor |
+| 2 | Point at each toolbar button, then click **Top-down** | Pointed at: a yellow border and words. A click: a short darker flash. **Top-down** stays marked (yellow border) while the view is straight down. **Add to Project** is filled in the theme's button colour |
+| 3 | Press Tab until a toolbar button has the keyboard | A thin cyan ring set off by a gap, not yellow |
+| 4 | Select a district; in Properties, point at **Add a gang...**, click it and press Escape; then select the map itself and look at its **Add to Project** | **Add a gang...** turns yellow when pointed at and flashes at the click. The map sheet's **Add to Project** is filled, as the toolbar's |
+| 5 | In the Markers view's header, click the funnel (**Filter...**) and type `pier` | The view narrows as you type to the markers with "pier" in their name or group, in their groups. The header reads `filter "pier"`, a **Clear the Filter** button shows, each group reads "n of m". Enter keeps it |
+| 6 | Click the funnel again, type `ferry zzz`, and press Escape | While typed, the view empties and says no markers have every word of the filter; Escape puts back `pier` |
+| 7 | Click the magnifier (**Search...**) and type `electronics` (only in Golden Arcade's description) | The header reads `search "electronics": 1 hit · filter "pier"`, and the view says the search found 1 and none has every word of the filter "pier", with a **Clear the Search** button beside **Clear the Filter** |
+| 8 | **Clear the Filter** | The filter goes and the search's hit stays: Golden Arcade under Vendors, the header `search "electronics": 1 hit` |
+| 9 | **Clear the Search** | Every marker and every group is back, the header empty, the group checkboxes as before |
+| 10 | Filter the Districts view by a gang's name (`14k`, say) | The districts that gang operates in, each with that gang under it only. "No districts yet" never shows while a filter is on |
+| 11 | Filter the Maps, Gangs and Project views by a word none of their rows holds | Each says no rows have every word of the filter, and has its own **Clear the Filter** |
+| 12 | In the Maps view's ... menu, **Connect an Assistant (MCP)...** | A list: Connect Claude Code, Copy the Claude Code command, Copy a JSON entry, Reveal the server file. The file is `%LOCALAPPDATA%\EDGEmap\server\edgemap-mcp.cjs` |
+| 13 | Pick **Copy a JSON entry** and paste it somewhere | An `edgemap` entry with `command` and `args` naming that file |
+| 14 | In VS Code 1.101 or later, open the Chat view's tools list (agent mode) | EDGEmap's eight map tools are listed under EDGEmap |
+
+Checked without the editor on 2026-12-20: unit tests (`test/narrow.test.ts`: Filter needs every word in any order and matches what was typed; Search takes any word, part of one and a plural, past the name; the header and the empty view's words; `test/model.test.ts`: every tree view has Filter and its Clear, Markers alone has Search). Not run inside VS Code yet. The list in step 12 is EDGEhack's; it changes when EDGEfx's agent-agnostic list is described.
 
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 
