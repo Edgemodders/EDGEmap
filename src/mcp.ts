@@ -4,7 +4,9 @@
 // support where the editor has it (1.101 and later). The command registers it with Claude Code, or copies the
 // command or a JSON entry for other clients. Following EDGEhack's src/mcp.ts (EDGEmat's before it). The server
 // needs no keys; it works in the client's first root, the folder that holds the maps or the mod project.
-// The list's rows wait for EDGEfx's agent-agnostic list (the owner's pattern of 2026-12-20).
+// The list is EDGEfx's, the owner's pattern for every EDGE tool (2026-12-20, passed on by EDGEweb): two rows for
+// Claude Code, two for any MCP client, and the editor's own registration with no click. Not decided yet: one
+// "Connect <assistant>" row per assistant whose command is on the PATH, and "Copy the server entry (any MCP client)".
 
 import * as vscode from "vscode";
 import { exec, execFile } from "node:child_process";
@@ -131,8 +133,8 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
   const choice = await vscode.window.showWarningMessage(
     notFound ? "EDGEmap: Claude Code's claude command isn't on the PATH. Copy the command and run it where Claude Code works?" : `EDGEmap: Claude Code didn't take the server: ${added.out.split(/\r?\n/)[0]}`,
     "Copy the Command",
-    "Show the Output",
+    "Show Log",
   );
   if (choice === "Copy the Command") await vscode.env.clipboard.writeText(line);
-  if (choice === "Show the Output") out.show();
+  if (choice === "Show Log") out.show();
 }
