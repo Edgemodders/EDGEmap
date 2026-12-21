@@ -87,7 +87,12 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
   }
   const run = await runner();
   const args = [file];
-  const inEditor = editorMcp() ? "Agents inside this editor already see EDGEmap's tools." : "This editor has no MCP support of its own (VS Code 1.101 or later has), so connect an assistant here.";
+  // Only VS Code's own chat reads the editor's registration, and only with AI features on: EDGEkit turns them off,
+  // and Claude Code never reads it in any editor. No API says whether the chat is usable (EDGEfx 1cd8735).
+  const chatOn = !!editorMcp() && vscode.workspace.getConfiguration("chat").get<boolean>("disableAIFeatures") !== true;
+  const inEditor = chatOn
+    ? "VS Code's own chat already sees EDGEmap's tools. For any other assistant, pick one below."
+    : "Pick how to connect an assistant to EDGEmap's tools.";
   const picked = await vscode.window.showQuickPick(
     [
       { label: "$(plug) Connect Claude Code", description: "claude mcp add edgemap ...", detail: "Registers EDGEmap for every Claude Code session, replacing an older registration. Then start a new Claude Code session in the folder that holds your maps or your mod project.", action: "claude" as const },

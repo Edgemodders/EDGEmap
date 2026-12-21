@@ -319,7 +319,7 @@ Built on the night of 2026-12-20, for the rules every EDGE tool took that night:
 | 11 | Filter the Maps, Gangs and Project views by a word none of their rows holds | Each says no rows have every word of the filter, and has its own **Clear the Filter** |
 | 12 | In the Maps view's ... menu, **Connect an Assistant (MCP)...** | A list: Connect Claude Code, Copy the Claude Code command, Copy a JSON entry, Reveal the server file. The file is `%LOCALAPPDATA%\EDGEmap\server\edgemap-mcp.cjs` |
 | 13 | Pick **Copy a JSON entry** and paste it somewhere | An `edgemap` entry with `command` and `args` naming that file |
-| 14 | In VS Code 1.101 or later, open the Chat view's tools list (agent mode) | EDGEmap's eight map tools are listed under EDGEmap |
+| 14 | Needs VS Code 1.101 or later with AI features on (not EDGEkit, which turns its chat off): open **Connect an Assistant (MCP)...**, then **MCP: List Servers** | The list's placeholder reads "VS Code's own chat already sees EDGEmap's tools. For any other assistant, pick one below."; EDGEMAP is in the server list, with its eight map tools. In EDGEkit the placeholder reads "Pick how to connect an assistant to EDGEmap's tools." |
 
 Checked without the editor on 2026-12-20: unit tests (`test/narrow.test.ts`: Filter needs every word in any order and matches what was typed; Search takes any word, part of one and a plural, past the name; the header and the empty view's words; `test/model.test.ts`: every tree view has Filter and its Clear, Markers alone has Search). Not run inside VS Code yet. The list in step 12 is EDGEfx's, the pattern every EDGE tool keeps (checked against its description on 2026-12-21).
 

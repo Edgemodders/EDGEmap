@@ -12,7 +12,7 @@ How to keep it (the Edgemodders convention):
 
 **New**
 
-- **Connect an Assistant (MCP)...** in the Maps view's ... menu: registers EDGEmap's MCP server with Claude Code, or copies the command or a JSON entry for another MCP client. In VS Code 1.101 and later, agents inside the editor see EDGEmap's tools by themselves.
+- **Connect an Assistant (MCP)...** in the Maps view's ... menu: registers EDGEmap's MCP server with Claude Code, or copies the command or a JSON entry for another MCP client. In VS Code 1.101 and later with its AI features on, VS Code's own chat sees EDGEmap's tools by itself.
 - **Filter...** (the funnel) on every view of EDGEmap's side bar: shows only the rows with every word you type in their name or path, keeping the tree. **Search...** (the magnifier) on the Markers view finds markers by any word, or part of one, in their name, kind, group or description. Both show in the view's header, each with its own Clear, and an empty view says which of the two emptied it.
 
 **Changed**
