@@ -365,15 +365,16 @@ With steps 1 to 4, 12 and 13 of the first run, **steps 1 to 13 ran as expected b
 
 ### The wiki book in the side bar's header (EDGEmap 0.2.1, on main)
 
-The owner's idea and yes (2026-12-21/22, passed on by EDGEweb from EDGEkit's session): a book in the top header of EDGEmap's side bar (`viewContainer/title`, a proposed menu EDGEkit allows for the EDGE extensions from its 6b5845e) opens EDGEmap's front page in the EDGE wiki. No `enabledApiProposals`, so the stores take the VSIX as before. It shows only in EDGEkit from its next release; plain VS Code shows no book and logs an error for the entry ("proposed menu identifier"), how visible to a user is not checked.
+The owner's idea and yes (2026-12-21/22, passed on by EDGEweb from EDGEkit's session): a book in the top header of EDGEmap's side bar (`viewContainer/title`, a proposed menu EDGEkit allows for the EDGE extensions from its 6b5845e) opens EDGEmap's front page in the EDGE wiki. No `enabledApiProposals`, so the stores take the VSIX as before. It shows only in EDGEkit from its next release; plain VS Code shows no book and logs an error for the entry ("proposed menu identifier"), how visible to a user is not checked. Both books (this one and the Maps view's **Open the Docs**) open their pages in a tab of the editor's browser (`workbench.action.browser.open`, `src/browser.ts`; the owner's word to EDGEkit on 2026-12-22), else in the system browser. A test VSIX shows only after **Developer: Reload Window**, and must be a version above the copy built into EDGEkit, which keeps its own copy over one of the same version (EDGEkit's findings).
 
 Before: an EDGEkit build with 6b5845e or later (from EDGEkit's session until its release), and EDGEmap from main as a development build.
 
 | # | Do | Expect |
 |---|---|---|
 | 1 | Click the EDGEmap icon in the activity bar and look at the side bar's top header, beside "EDGEMAP" | A book, tooltip "Open the EDGEmap Wiki". The Maps view's own book (**Open the Docs**) is still on the Maps view |
-| 2 | Click the book | The browser opens https://edgemodders.ai/wiki/edgemap/index.html, EDGEmap's front page in the wiki |
-| 3 | Run **EDGEmap: Open the EDGEmap Wiki** from the Command Palette | The same page |
+| 2 | Click the book | A tab of the editor's own browser opens on https://edgemodders.ai/wiki/edgemap/index.html, EDGEmap's front page in the wiki, with its own "Open in External Browser" |
+| 3 | Run **EDGEmap: Open the EDGEmap Wiki** from the Command Palette | The same page, in a tab |
+| 3a | Click the Maps view's own book, **Open the Docs** | EDGEmap's docs site (https://edgemodders.github.io/EDGEmap/) in a tab of the editor's browser |
 | 4 | In plain VS Code (not EDGEkit), open EDGEmap's side bar | No book in the header; EDGEmap works as before. Note whether an error about the menu shows to the user, beyond the developer console |
 
 Checked without the editor on 2026-12-22: a unit test (`test/links.test.ts`: the wiki's address, the menu entry names only EDGEmap's own container, no proposed API asked for); `vsce ls` takes the manifest. Not run: it waits on EDGEkit's next release, or a build from its session.
