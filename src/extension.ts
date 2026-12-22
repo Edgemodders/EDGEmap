@@ -2,7 +2,7 @@
 // views and the commands that change the map in front. Design and phases: docs/design.md.
 import * as vscode from "vscode";
 import * as path from "node:path";
-import { DOCS_URL } from "./links";
+import { DOCS_URL, WIKI_URL } from "./links";
 import { EDITOR_VIEW_TYPE, MapEditorProvider } from "./editor";
 import { Hub, MapSession } from "./session";
 import { DistrictsView, GangsView, MapsView, MarkersView, Node } from "./views";
@@ -102,6 +102,8 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   register("edgemap.openDocs", () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL)));
+  // The book in the side bar's top header (viewContainer/title), which only EDGEkit shows (the owner, 2026-12-21).
+  register("edgemap.openWiki", () => vscode.env.openExternal(vscode.Uri.parse(WIKI_URL)));
 
   // Add to Project: the map in front, baked into its mod project (src/bake).
   const baker = new Baker();

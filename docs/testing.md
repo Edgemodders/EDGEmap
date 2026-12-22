@@ -13,7 +13,7 @@ Every test of EDGEmap, with its steps for running again and each run's result. H
 | `npm run typecheck` | The extension's types |
 | `npm run build` | The bundle |
 | `tools\check-scripts.ps1 -Scripts <a baked project's source\resources\r6\scripts\EDGEmap>` | The framework's script and a baked map's, compiled with redscript-cli beside Codeware and with the game's own compiler. By hand, after any change to `framework\scripts\EDGEmap.reds` or `src\bake\script.ts`: one compile error stops every script in the game. Run on 2026-12-13 against game 2.51's script cache after the fix to the map's message (0 errors with both; the fix passed in the game the same day, the HongKong repo's retest), and on 2026-12-11 against game 2.51's script cache, on the baked Hong Kong project: 0 errors with redscript-cli beside Codeware and with scc.exe |
-| `npm test` | Unit tests in `test/` (61, with the side bar's Filter and Search and the rows' kept open state, a map's file moved into its project, where an icon's picture is kept, two map files with one id, the starter's zip reader and the assistant tools' logic: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; where a dragged marker lands under each of the three height rules; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
+| `npm test` | Unit tests in `test/` (62, with the wiki book's menu entry, the side bar's Filter and Search and the rows' kept open state, a map's file moved into its project, where an icon's picture is kept, two map files with one id, the starter's zip reader and the assistant tools' logic: the map file read, checked and changed; the editor's kept views, their limits and the 50 kept; where a dragged marker lands under each of the three height rules; the marker kinds; the bake's plan, scripts, GLB reading and writing, menu entry and atlas; the Project view's contents read from a scratch project, and its place and row actions in the manifest; the manifest against the code; the docs link; every pack's `pack.json`) |
 
 The MCP server (`packages/edgemap-mcp`) was driven as an MCP client over stdio on 2026-12-10, on a scratch folder (21 checks): its eight tools listed, four marked read only; a map made, changed by seven changes in one call, a faulty list leaving the file untouched; an SVG icon saved and shown back, a picture copied in from outside, a script in an SVG refused; the icon sheet; and a real bake through REDbridge 0.23.0 that wrote the map with its icon atlas and a script naming the icon and the ground's tag. No assistant has used it on a real map yet.
 
@@ -362,6 +362,21 @@ Extra tries, all as expected: words in either order; a search narrowed by a filt
 With steps 1 to 4, 12 and 13 of the first run, **steps 1 to 13 ran as expected by script. Step 14 is left**: it needs VS Code 1.101 or later with AI features on, which EDGEkit is not.
 
 **Steps 15 and 16 added on 2026-12-21, not run.** EDGEfx found (efccda6, passed on by EDGEweb) that VS Code forgets a row's open or closed state once a filter has hidden it, and EDGEmap's views had the same fault: each row came back in its default state (a folded Markers group or district open again; an opened Project map row folded again). Each view's Narrowing now keeps what was opened and folded by hand (from the tree's expand and collapse events) and gives it back when the row returns; while narrowed, rows show open so their matches show, and a fold made during a narrowing is forgotten when it ends (`rowOpen` in `src/narrow.ts`, `test/narrow.test.ts`; 61 unit tests passing).
+
+### The wiki book in the side bar's header (EDGEmap 0.2.1, on main)
+
+The owner's idea and yes (2026-12-21/22, passed on by EDGEweb from EDGEkit's session): a book in the top header of EDGEmap's side bar (`viewContainer/title`, a proposed menu EDGEkit allows for the EDGE extensions from its 6b5845e) opens EDGEmap's front page in the EDGE wiki. No `enabledApiProposals`, so the stores take the VSIX as before. It shows only in EDGEkit from its next release; plain VS Code shows no book and logs an error for the entry ("proposed menu identifier"), how visible to a user is not checked.
+
+Before: an EDGEkit build with 6b5845e or later (from EDGEkit's session until its release), and EDGEmap from main as a development build.
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | Click the EDGEmap icon in the activity bar and look at the side bar's top header, beside "EDGEMAP" | A book, tooltip "Open the EDGEmap Wiki". The Maps view's own book (**Open the Docs**) is still on the Maps view |
+| 2 | Click the book | The browser opens https://edgemodders.ai/wiki/edgemap/index.html, EDGEmap's front page in the wiki |
+| 3 | Run **EDGEmap: Open the EDGEmap Wiki** from the Command Palette | The same page |
+| 4 | In plain VS Code (not EDGEkit), open EDGEmap's side bar | No book in the header; EDGEmap works as before. Note whether an error about the menu shows to the user, beyond the developer console |
+
+Checked without the editor on 2026-12-22: a unit test (`test/links.test.ts`: the wiki's address, the menu entry names only EDGEmap's own container, no proposed API asked for); `vsce ls` takes the manifest. Not run: it waits on EDGEkit's next release, or a build from its session.
 
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 

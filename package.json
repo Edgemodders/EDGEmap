@@ -241,6 +241,12 @@
         "category": "EDGEmap"
       },
       {
+        "command": "edgemap.openWiki",
+        "title": "Open the EDGEmap Wiki",
+        "category": "EDGEmap",
+        "icon": "$(book)"
+      },
+      {
         "command": "edgemap.maps.filter",
         "title": "Filter...",
         "category": "EDGEmap",
@@ -443,6 +449,13 @@
         {
           "command": "edgemap.gangs.clearFilter",
           "when": "false"
+        }
+      ],
+      "viewContainer/title": [
+        {
+          "command": "edgemap.openWiki",
+          "when": "viewContainer == workbench.view.extension.edgemap",
+          "group": "navigation"
         }
       ],
       "view/title": [
