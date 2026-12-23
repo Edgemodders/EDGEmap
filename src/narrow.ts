@@ -56,7 +56,8 @@ export function narrowedLabel(filter: string, search: string, hits?: number): st
  * the filter; `what` names the rows in the plural, as "markers".
  */
 export function emptyNote(what: string, filter: string, search: string, hits: number): string | undefined {
-  if (search && hits === 0) return `No ${what} found by the search "${search}". Clear the Search to see them all.`;
+  // The view has one Clear button, which takes the filter first, then the search (the owner's yes, 2026-12-23).
+  if (search && hits === 0) return `No ${what} found by the search "${search}". ${filter ? "Clear the Filter, then the Search," : "Clear the Search"} to see them all.`;
   if (filter && search) return `The search found ${hits}, and none has every word of the filter "${filter}". Clear the Filter to see the hits.`;
   if (filter) return `No ${what} have every word of the filter "${filter}". Clear the Filter to see them all.`;
   return undefined;

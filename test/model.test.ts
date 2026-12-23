@@ -112,5 +112,13 @@ test("the manifest names every command the code registers, and the views it fill
   assert.deepEqual(registered, declared);
   assert.ok(source.includes("register(`edgemap.${n.key}.filter`") && source.includes("{ n: markers.narrow, tree: markersTree, p: markers, search: true }"));
   for (const v of pkg.contributes.views.edgemap) assert.ok(source.includes(`"${v.id}"`), v.id);
+  // One Clear button a view, one icon (the owner's yes, 2026-12-23): every Clear wears $(clear-all), and the search's
+  // Clear shares the filter's slot, showing only when no filter is on.
+  const clears = pkg.contributes.commands.filter((c: { command: string }) => /\.clear(Filter|Search)$/.test(c.command));
+  for (const c of clears) assert.equal(c.icon, "$(clear-all)", c.command);
+  const title = pkg.contributes.menus["view/title"];
+  const slot = (cmd: string) => title.find((m: { command: string }) => m.command === cmd);
+  assert.equal(slot("edgemap.markers.clearSearch").group, slot("edgemap.markers.clearFilter").group);
+  assert.match(slot("edgemap.markers.clearSearch").when, /!edgemap\.markers\.filtered/);
   assert.equal(pkg.contributes.customEditors[0].viewType, "edgemap.editor");
 });

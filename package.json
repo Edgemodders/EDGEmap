@@ -280,7 +280,7 @@
         "command": "edgemap.markers.clearSearch",
         "title": "Clear the Search",
         "category": "EDGEmap",
-        "icon": "$(search-stop)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "edgemap.markers.filter",
@@ -424,7 +424,7 @@
         },
         {
           "command": "edgemap.markers.clearSearch",
-          "when": "false"
+          "when": "edgemap.markers.searched"
         },
         {
           "command": "edgemap.markers.filter",
@@ -432,7 +432,7 @@
         },
         {
           "command": "edgemap.markers.clearFilter",
-          "when": "false"
+          "when": "edgemap.markers.filtered"
         },
         {
           "command": "edgemap.districts.filter",
@@ -491,8 +491,8 @@
         },
         {
           "command": "edgemap.markers.clearSearch",
-          "when": "view == edgemap.markers && edgemap.markers.searched",
-          "group": "navigation@6"
+          "when": "view == edgemap.markers && edgemap.markers.searched && !edgemap.markers.filtered",
+          "group": "navigation@8"
         },
         {
           "command": "edgemap.markers.filter",

@@ -53,6 +53,8 @@ test("an empty view says which of the two emptied it", () => {
   assert.equal(emptyNote("markers", "", "", 0), undefined);
   assert.match(emptyNote("markers", "", "food", 0)!, /search "food"/);
   assert.match(emptyNote("markers", "pier", "food", 0)!, /search "food"/, "a search with no hits emptied it, whatever the filter");
+  assert.match(emptyNote("markers", "pier", "food", 0)!, /Clear the Filter, then the Search/, "the one Clear button takes the filter first");
+  assert.match(emptyNote("markers", "", "food", 0)!, /Clear the Search to see them all/);
   assert.match(emptyNote("markers", "pier", "food", 4)!, /found 4.*filter "pier"/);
   assert.match(emptyNote("districts", "pier", "", 0)!, /No districts .*filter "pier"/);
 });
