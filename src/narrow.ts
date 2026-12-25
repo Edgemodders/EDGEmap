@@ -43,6 +43,17 @@ export function rowOpen(kept: boolean | undefined, keptNarrowed: boolean | undef
   return narrowed ? keptNarrowed ?? true : kept ?? fallback;
 }
 
+/**
+ * A row's id while its view is narrowed. VS Code keeps its own open state for a row that stays on screen and takes no
+ * other from the view, so a row the narrowing shows gets an id of its own: VS Code sees a new row and opens it, and
+ * when the narrowing ends the usual id returns with what the modder left (EDGEdeck's way, 4708afb; seen by EDGEweb's
+ * script on 2026-12-24).
+ */
+export const narrowedId = (id: string): string => `${id}?narrowed`;
+
+/** The usual id of a row, whichever of the two it carries. */
+export const baseId = (id: string): string => id.replace(/\?narrowed$/, "");
+
 /** What a view's header says of its Search and Filter, both at once. */
 export function narrowedLabel(filter: string, search: string, hits?: number): string {
   const parts: string[] = [];

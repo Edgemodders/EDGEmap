@@ -366,6 +366,16 @@ With steps 1 to 4, 12 and 13 of the first run, **steps 1 to 13 ran as expected b
 
 **Steps 15 and 16 added on 2026-12-21, not run.** EDGEfx found (efccda6, passed on by EDGEweb) that VS Code forgets a row's open or closed state once a filter has hidden it, and EDGEmap's views had the same fault: each row came back in its default state (a folded Markers group or district open again; an opened Project map row folded again). Each view's Narrowing now keeps what was opened and folded by hand (from the tree's expand and collapse events) and gives it back when the row returns; while narrowed, rows show open so their matches show, and a fold made during a narrowing is forgotten when it ends (`rowOpen` in `src/narrow.ts`, `test/narrow.test.ts`; 61 unit tests passing).
 
+**Script run, night of 2026-12-24, by EDGEweb's session** (the VSIX `edgemap-0.2.1.vsix` from bb63726, installed in EDGEkit, the Hong Kong starter from a scratch copy of its zip; no game): **steps 7, 8, 15 and 17 as expected; step 16 failed.** 7: the line saying the filter hides the search's hits; 8: the same button turned from Clear the Filter to Clear the Search; 15 and 17 as written. Step 16 failed in three ways, all about folded rows:
+
+| Case | Seen |
+|---|---|
+| Fast travel opened first, filter `pier`, folded while filtered, Clear the Filter | Came back **folded**, not open (2 runs of 2; Mong Kok in Districts the same, 1 run) |
+| From step 15 (Fast travel folded), filter `pier` | "Fast travel 1 of 9" stayed **folded**, its hit hidden, so there was nothing to fold. The same with search `tsim`, and Mong Kok with `mong` |
+| Fast travel folded; filter `golden` (hides it), then `pier` (shows it open), then clear | Came back **open** (1 run) |
+
+The cause: VS Code keeps its own open state for a row that stays on screen and takes no other from the view, so the kept state reached only rows a filter had hidden. **Fixed the same night**, as EDGEdeck does (4708afb): while a view is narrowed its rows with children carry ids of their own (`narrowedId`, `baseId` in `src/narrow.ts`), so VS Code sees new rows and opens them; when the narrowing ends the usual ids come back with the kept state, and a fold made while narrowed is kept under the usual id for that narrowing only. 63 unit tests. Step 16 and the three cases to run again.
+
 ### The wiki book in the side bar's header (EDGEmap 0.2.1, on main)
 
 The owner's idea and yes (2026-12-21/22, passed on by EDGEweb from EDGEkit's session): a book in the top header of EDGEmap's side bar (`viewContainer/title`, a proposed menu EDGEkit allows for the EDGE extensions from its 6b5845e) opens EDGEmap's front page in the EDGE wiki. No `enabledApiProposals`, so the stores take the VSIX as before. It shows only in EDGEkit from its next release; plain VS Code shows no book and logs an error for the entry ("proposed menu identifier"), how visible to a user is not checked. Both books (this one and the Maps view's **Open the Docs**) open their pages in a tab of the editor's browser (`workbench.action.browser.open`, `src/browser.ts`; the owner's word to EDGEkit on 2026-12-22), else in VS Code's Simple Browser (EDGEhack's middle step, for an older VS Code or VSCodium), else in the system browser. The integrated browser opened a tool's books in the owner's test of EDGEhack in VS Code 1.151.1 on 2026-12-22, so step 3a can also run in plain VS Code. If a book seems dead (only "Activating Extension" shows), look in the renderer log for "Extension host ... is unresponsive" before counting a failure, and click again; **Developer: Show Running Extensions** names the slow extension (EDGEhack's finding). A test VSIX shows only after **Developer: Reload Window**, and must be a version above the copy built into EDGEkit, which keeps its own copy over one of the same version (EDGEkit's findings).
@@ -382,7 +392,9 @@ Before: an EDGEkit build with 6b5845e or later (from EDGEkit's session until its
 | 3a | Click the Maps view's own book, **Open the Docs** | EDGEmap's docs site (https://edgemodders.github.io/EDGEmap/) in a tab of the editor's browser |
 | 4 | In plain VS Code (not EDGEkit), press F5 (**Run EDGEmap**) and open EDGEmap's side bar | No book in the header, no error notification, and nothing about `viewContainer/title` in the renderer log: the source no longer has the entry. EDGEmap works as before |
 
-Checked without the editor on 2026-12-22: a unit test (`test/links.test.ts`: the wiki's address, the menu entry names only EDGEmap's own container, no proposed API asked for); `vsce ls` takes the manifest. Not run: it waits on EDGEkit's next release, or a build from its session.
+Checked without the editor on 2026-12-22: a unit test (`test/links.test.ts`: the wiki's address, the menu entry names only EDGEmap's own container, no proposed API asked for); `vsce ls` takes the manifest.
+
+**Script run, night of 2026-12-24, by EDGEweb's session** (the packaged `edgemap-0.2.1.vsix` from bb63726 in an EDGEkit that has the header menu): **steps 1, 2, 3 and 3a as expected.** The book in the side bar's header opened EDGEmap's wiki front page, as did the palette command, and Open the Docs opened the docs site in an editor tab. Step 4 (plain VS Code) not run. On the docs site the same run saw other tools' names, left from the scaffold: "REDSAVE / DOCS" in the header and footer, and "// EDGEWAVE DOCS" above each page's title. Fixed the same night in `docs/_layouts/default.html` and `docs/assets/css/hud.css`.
 
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 

@@ -14,7 +14,7 @@
 <body>
 
 <div class="bar"><div class="wrap">
-  <a class="home" href="{{ '/' | relative_url }}"><span class="dot"></span><b>REDSAVE</b> / DOCS</a>
+  <a class="home" href="{{ '/' | relative_url }}"><span class="dot"></span><b>EDGEMAP</b> / DOCS</a>
   <nav>
     {% for item in site.nav %}<a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}
   </nav>
@@ -26,7 +26,7 @@
 
 <footer class="wrap">
   <span>SOURCE: <a href="{{ site.repo }}/blob/main/docs/{{ page.path }}">docs/{{ page.path }}</a></span>
-  <span>REDSAVE &middot; AN EDGE TOOL FOR VS CODE &middot; MIT</span>
+  <span>EDGEMAP &middot; AN EDGE TOOL FOR VS CODE &middot; MIT</span>
 </footer>
 
 </body>

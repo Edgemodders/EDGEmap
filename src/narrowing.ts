@@ -2,7 +2,7 @@
 // keeps what was typed, shows both states in the view's header (its description, and a Clear button for each through
 // the context keys edgemap.<view>.filtered and .searched), and says in the view which of the two emptied it.
 import * as vscode from "vscode";
-import { emptyNote, narrowedLabel, rowOpen, words } from "./narrow";
+import { baseId, emptyNote, narrowedId, narrowedLabel, rowOpen, words } from "./narrow";
 
 export class Narrowing {
   filter = "";
@@ -31,16 +31,22 @@ export class Narrowing {
     this.tree = tree;
     const keep = (row: unknown, open: boolean) => {
       const id = idOf(row);
-      if (id) (this.narrowed ? this.keptNarrowed : this.kept).set(id, open);
+      if (id) (this.narrowed ? this.keptNarrowed : this.kept).set(baseId(id), open);
     };
     return [tree.onDidExpandElement((e) => keep(e.element, true)), tree.onDidCollapseElement((e) => keep(e.element, false))];
   }
 
-  /** Gives a row with children its open or closed state back: VS Code forgets it once the row was hidden. */
+  /**
+   * Gives a row with children its open or closed state. VS Code forgets it once the row was hidden, and keeps its own
+   * for a row that stays on screen, so while narrowed the row carries its own id (`narrowedId`): VS Code sees a new row
+   * and opens it, and the usual id comes back with the kept state when the narrowing ends.
+   */
   fold(item: vscode.TreeItem): vscode.TreeItem {
     const none = vscode.TreeItemCollapsibleState.None;
     if (!item.id || item.collapsibleState === undefined || item.collapsibleState === none) return item;
-    const open = rowOpen(this.kept.get(item.id), this.keptNarrowed.get(item.id), item.collapsibleState === vscode.TreeItemCollapsibleState.Expanded, this.narrowed);
+    const id = item.id;
+    const open = rowOpen(this.kept.get(id), this.keptNarrowed.get(id), item.collapsibleState === vscode.TreeItemCollapsibleState.Expanded, this.narrowed);
+    if (this.narrowed) item.id = narrowedId(id);
     item.collapsibleState = open ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
     return item;
   }

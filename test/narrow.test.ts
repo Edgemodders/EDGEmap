@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
-import { emptyNote, narrowedLabel, passesFilter, rowOpen, searchScore, words } from "../src/narrow";
+import { baseId, emptyNote, narrowedId, narrowedLabel, passesFilter, rowOpen, searchScore, words } from "../src/narrow";
+
+test("a narrowed row carries an id of its own, and the usual one comes back from it", () => {
+  // VS Code keeps its own open state for an id it shows, so a narrowed row must be a new row to it.
+  assert.notEqual(narrowedId("group:travel"), "group:travel");
+  assert.equal(baseId(narrowedId("group:travel")), "group:travel");
+  assert.equal(baseId("group:travel"), "group:travel");
+  assert.equal(baseId(narrowedId("map:file:///e%3A/maps/hong?kong.edgemap.json")), "map:file:///e%3A/maps/hong?kong.edgemap.json");
+});
 
 test("a row comes back from a filter as the modder left it, and shows open while narrowed", () => {
   // Not narrowed: what was opened or folded by hand, else the row's own default.
