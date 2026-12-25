@@ -106,7 +106,7 @@ test("the manifest names every command the code registers, and the views it fill
   const source = fs.readFileSync(path.join(root, "src", "extension.ts"), "utf8");
   // Filter and its Clear on every tree view, Search on Markers only: registered in a loop, from the views' keys.
   const trees = pkg.contributes.views.edgemap.filter((v: { type?: string }) => v.type !== "webview").map((v: { id: string }) => v.id);
-  const narrowing = [...trees.flatMap((id: string) => [`${id}.filter`, `${id}.clearFilter`]), "edgemap.markers.search", "edgemap.markers.clearSearch"];
+  const narrowing = [...trees.flatMap((id: string) => [`${id}.filter`, `${id}.filterChange`, `${id}.clearFilter`]), "edgemap.markers.search", "edgemap.markers.clearSearch"];
   const registered = [...[...source.matchAll(/register\("(edgemap\.[A-Za-z]+)"/g)].map((m) => m[1]), ...narrowing].sort();
   const declared = pkg.contributes.commands.map((c: { command: string }) => c.command).sort();
   assert.deepEqual(registered, declared);
@@ -120,5 +120,16 @@ test("the manifest names every command the code registers, and the views it fill
   const slot = (cmd: string) => title.find((m: { command: string }) => m.command === cmd);
   assert.equal(slot("edgemap.markers.clearSearch").group, slot("edgemap.markers.clearFilter").group);
   assert.match(slot("edgemap.markers.clearSearch").when, /!edgemap\.markers\.filtered/);
+  // The funnel is filled while a filter is on (the EDGE norm of 2026-12-25): two commands in one slot, one at a time.
+  for (const id of trees) {
+    const plain = pkg.contributes.commands.find((c: { command: string }) => c.command === `${id}.filter`);
+    const filled = pkg.contributes.commands.find((c: { command: string }) => c.command === `${id}.filterChange`);
+    assert.equal(plain.icon, "$(filter)", id);
+    assert.equal(filled.icon, "$(filter-filled)", id);
+    assert.equal(filled.title, plain.title, id);
+    assert.equal(slot(`${id}.filter`).group, slot(`${id}.filterChange`).group, id);
+    assert.match(slot(`${id}.filter`).when, new RegExp(`!${id.replace(/\./g, "\\.")}\\.filtered`), id);
+    assert.match(slot(`${id}.filterChange`).when, new RegExp(`&& ${id.replace(/\./g, "\\.")}\\.filtered`), id);
+  }
   assert.equal(pkg.contributes.customEditors[0].viewType, "edgemap.editor");
 });

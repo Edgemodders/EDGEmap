@@ -317,6 +317,36 @@
         "title": "Clear the Filter",
         "category": "EDGEmap",
         "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgemap.maps.filterChange",
+        "title": "Filter...",
+        "category": "EDGEmap",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgemap.project.filterChange",
+        "title": "Filter...",
+        "category": "EDGEmap",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgemap.markers.filterChange",
+        "title": "Filter...",
+        "category": "EDGEmap",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgemap.districts.filterChange",
+        "title": "Filter...",
+        "category": "EDGEmap",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgemap.gangs.filterChange",
+        "title": "Filter...",
+        "category": "EDGEmap",
+        "icon": "$(filter-filled)"
       }
     ],
     "mcpServerDefinitionProviders": [
@@ -449,12 +479,37 @@
         {
           "command": "edgemap.gangs.clearFilter",
           "when": "false"
+        },
+        {
+          "command": "edgemap.maps.filterChange",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.project.filterChange",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.markers.filterChange",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.districts.filterChange",
+          "when": "false"
+        },
+        {
+          "command": "edgemap.gangs.filterChange",
+          "when": "false"
         }
       ],
       "view/title": [
         {
           "command": "edgemap.maps.filter",
-          "when": "view == edgemap.maps",
+          "when": "view == edgemap.maps && !edgemap.maps.filtered",
+          "group": "navigation@5"
+        },
+        {
+          "command": "edgemap.maps.filterChange",
+          "when": "view == edgemap.maps && edgemap.maps.filtered",
           "group": "navigation@5"
         },
         {
@@ -469,7 +524,12 @@
         },
         {
           "command": "edgemap.project.filter",
-          "when": "view == edgemap.project",
+          "when": "view == edgemap.project && !edgemap.project.filtered",
+          "group": "navigation@5"
+        },
+        {
+          "command": "edgemap.project.filterChange",
+          "when": "view == edgemap.project && edgemap.project.filtered",
           "group": "navigation@5"
         },
         {
@@ -489,7 +549,12 @@
         },
         {
           "command": "edgemap.markers.filter",
-          "when": "view == edgemap.markers",
+          "when": "view == edgemap.markers && !edgemap.markers.filtered",
+          "group": "navigation@7"
+        },
+        {
+          "command": "edgemap.markers.filterChange",
+          "when": "view == edgemap.markers && edgemap.markers.filtered",
           "group": "navigation@7"
         },
         {
@@ -499,7 +564,12 @@
         },
         {
           "command": "edgemap.districts.filter",
-          "when": "view == edgemap.districts",
+          "when": "view == edgemap.districts && !edgemap.districts.filtered",
+          "group": "navigation@5"
+        },
+        {
+          "command": "edgemap.districts.filterChange",
+          "when": "view == edgemap.districts && edgemap.districts.filtered",
           "group": "navigation@5"
         },
         {
@@ -509,7 +579,12 @@
         },
         {
           "command": "edgemap.gangs.filter",
-          "when": "view == edgemap.gangs",
+          "when": "view == edgemap.gangs && !edgemap.gangs.filtered",
+          "group": "navigation@5"
+        },
+        {
+          "command": "edgemap.gangs.filterChange",
+          "when": "view == edgemap.gangs && edgemap.gangs.filtered",
           "group": "navigation@5"
         },
         {

@@ -36,7 +36,9 @@ export function searchScore(typed: string[], fields: readonly (string | undefine
  * Whether a row with children shows open. VS Code forgets a row's open or closed state once a filter or search has
  * hidden it, so a view keeps what the modder opened and folded (`kept`, from its expand and collapse events) and
  * gives it back when the row returns (EDGEfx's finding, efccda6). While narrowed, a row shows open, so its matches
- * show, unless it was folded by hand during the narrowing (`keptNarrowed`, forgotten when the narrowing ends).
+ * show, unless it was folded by hand during the narrowing (`keptNarrowed`, forgotten when the narrowing ends). A row
+ * opened or folded by hand during a narrowing is also kept in `kept`, so it stays as left after the Clear: "folded
+ * stays folded, in every tool" (the owner, 2026-12-25).
  * `fallback` is the row's own default.
  */
 export function rowOpen(kept: boolean | undefined, keptNarrowed: boolean | undefined, fallback: boolean, narrowed: boolean): boolean {

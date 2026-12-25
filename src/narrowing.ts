@@ -29,9 +29,13 @@ export class Narrowing {
   /** `idOf` gives a row's id, the one its tree item carries. */
   attach(tree: vscode.TreeView<unknown>, idOf: (row: unknown) => string | undefined): vscode.Disposable[] {
     this.tree = tree;
+    // A row opened or folded by hand stays as left, also after a narrowing ends: "folded stays folded, in every tool"
+    // (the owner, 2026-12-25). While narrowed it is kept for the narrowing too, which shows rows open otherwise.
     const keep = (row: unknown, open: boolean) => {
       const id = idOf(row);
-      if (id) (this.narrowed ? this.keptNarrowed : this.kept).set(baseId(id), open);
+      if (!id) return;
+      this.kept.set(baseId(id), open);
+      if (this.narrowed) this.keptNarrowed.set(baseId(id), open);
     };
     return [tree.onDidExpandElement((e) => keep(e.element, true)), tree.onDidCollapseElement((e) => keep(e.element, false))];
   }

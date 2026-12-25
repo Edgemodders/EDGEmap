@@ -67,6 +67,8 @@ export function activate(context: vscode.ExtensionContext): void {
     const provider = p as { getTreeItem(row: unknown): vscode.TreeItem };
     context.subscriptions.push(...n.attach(tree as vscode.TreeView<unknown>, (row) => provider.getTreeItem(row).id));
     register(`edgemap.${n.key}.filter`, () => n.ask("filter"));
+    // The same box from the filled funnel the header shows while a filter is on (the EDGE norm of 2026-12-25).
+    register(`edgemap.${n.key}.filterChange`, () => n.ask("filter"));
     register(`edgemap.${n.key}.clearFilter`, () => n.setFilter(""));
     if (search) {
       register(`edgemap.${n.key}.search`, () => n.ask("search"));
