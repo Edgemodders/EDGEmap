@@ -6,15 +6,16 @@ import { DOCS_URL, WIKI_URL } from "../src/links";
 
 const root = path.resolve(__dirname, "..");
 
-test("the wiki link is EDGEmap's front page in EDGEweb's wiki, and the book is in EDGEmap's own header only", () => {
+test("the wiki link is EDGEmap's front page, and EDGEkit's header book is only in the copy packaged for it", () => {
   assert.equal(WIKI_URL, "https://edgemodders.ai/wiki/edgemap/index.html");
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
-  const containers = pkg.contributes.viewsContainers.activitybar.map((c: { id: string }) => `workbench.view.extension.${c.id}`);
-  for (const entry of pkg.contributes.menus["viewContainer/title"]) {
-    const named = [...String(entry.when).matchAll(/viewContainer == (\S+)/g)].map((m) => m[1]);
-    assert.ok(named.length && named.every((c) => containers.includes(c)), entry.when);
-  }
-  assert.ok(!pkg.enabledApiProposals, "no proposed API is asked for, so the stores take the VSIX as before");
+  // viewContainer/title is a proposed menu only EDGEkit offers: VS Code shows it as an error (the owner, 2026-12-24).
+  assert.ok(!pkg.contributes.menus["viewContainer/title"], "the source has no viewContainer/title: tools/package-extension.mjs puts it in");
+  assert.ok(!pkg.enabledApiProposals, "no proposed API is asked for: the Marketplace refuses it");
+  assert.ok(pkg.contributes.commands.some((c: { command: string }) => c.command === "edgemap.openWiki"), "the book's command stays");
+  assert.equal(pkg.scripts.package, "node tools/package-extension.mjs", "EDGEkit's local builds call npm run package");
+  const script = fs.readFileSync(path.join(root, "tools", "package-extension.mjs"), "utf8");
+  assert.match(script, /HEADER_BOOK = "edgemap\.openWiki"/);
 });
 
 test("the docs link is the site package.json names", () => {
