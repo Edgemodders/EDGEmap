@@ -56,7 +56,15 @@ export const narrowedId = (id: string): string => `${id}?narrowed`;
 /** The usual id of a row, whichever of the two it carries. */
 export const baseId = (id: string): string => id.replace(/\?narrowed$/, "");
 
-/** What a view's header says of its Search and Filter, both at once. */
+/**
+ * The short word in a view's header, where there is room beside its buttons; the full state stands on the line above
+ * the rows (the owner's word, 2026-12-26).
+ */
+export function shortLabel(filter: string, search: string): string {
+  return [search ? "searched" : "", filter ? "filtered" : ""].filter(Boolean).join(", ");
+}
+
+/** The full state of a view's Search and Filter, both at once, for the line above the rows. */
 export function narrowedLabel(filter: string, search: string, hits?: number): string {
   const parts: string[] = [];
   if (search) parts.push(`search "${search}"${hits === undefined ? "" : `: ${hits} hit${hits === 1 ? "" : "s"}`}`);

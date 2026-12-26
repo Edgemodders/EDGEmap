@@ -18,6 +18,7 @@ import type { PartKind } from "../kinds";
 import { GAME, addMenuEntry, makeAtlas, makeEntity, makeScreen, setMeshLook } from "./gamefiles";
 import { MapMeshes, meshFiles } from "./glb";
 import { planBake, type BakePlan } from "./plan";
+import { bakeFolder } from "./folders";
 import { mapScript, tweakYaml } from "./script";
 
 export interface BakeBridge {
@@ -112,7 +113,15 @@ export async function bake(input: BakeInput): Promise<BakeResult> {
 
   try {
     // The map's own folders hold only what a bake writes: start them afresh, so a model taken off
-    // the map leaves no mesh behind (and an import never lands on an older mesh's settings).
+    // the map leaves no mesh behind (and an import never lands on an older mesh's settings). A
+    // folder that holds anything a bake did not write is refused, never cleared (src/bake/folders.ts).
+    for (const dir of [mapDir, rawDir]) {
+      const check = bakeFolder(dir, plan.id);
+      if (!check.own) {
+        const shown = check.foreign.slice(0, 5).join(", ") + (check.foreign.length > 5 ? `, and ${check.foreign.length - 5} more` : "");
+        throw new BakeError(`${dir} holds what Add to Project did not write (${shown}). It starts this map's folder afresh at each bake, so it changed nothing: move those out of the folder, then add the map again.`);
+      }
+    }
     fs.rmSync(mapDir, { recursive: true, force: true });
     fs.rmSync(rawDir, { recursive: true, force: true });
     fs.mkdirSync(mapDir, { recursive: true });

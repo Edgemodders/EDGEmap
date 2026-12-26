@@ -2,7 +2,7 @@
 // keeps what was typed, shows both states in the view's header (its description, and a Clear button for each through
 // the context keys edgemap.<view>.filtered and .searched), and says in the view which of the two emptied it.
 import * as vscode from "vscode";
-import { baseId, emptyNote, narrowedId, narrowedLabel, rowOpen, words } from "./narrow";
+import { baseId, emptyNote, narrowedId, narrowedLabel, rowOpen, shortLabel, words } from "./narrow";
 
 export class Narrowing {
   filter = "";
@@ -94,13 +94,14 @@ export class Narrowing {
     if (!this.tree) return;
     if (rows < 0) {
       // Nothing to show (no map open, no project): the view's welcome text speaks, not the narrowing.
-      this.tree.description = narrowedLabel(this.filter, this.search) || undefined;
+      this.tree.description = shortLabel(this.filter, this.search) || undefined;
       this.tree.message = undefined;
       return;
     }
+    // A short word in the header, where there is room beside its buttons; the whole state, both at once, on the line
+    // above the rows, which wraps in a narrow side bar (the owner's word, 2026-12-26).
     const state = narrowedLabel(this.filter, this.search, this.search ? hits : undefined);
-    this.tree.description = state || undefined;
-    // The header's words are cut short beside its buttons, so the whole state also stands above the rows.
+    this.tree.description = shortLabel(this.filter, this.search) || undefined;
     this.tree.message = rows ? (state ? `Showing: ${state}` : undefined) : emptyNote(this.what, this.filter, this.search, hits);
   }
 

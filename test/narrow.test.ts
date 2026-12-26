@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
-import { baseId, emptyNote, narrowedId, narrowedLabel, passesFilter, rowOpen, searchScore, words } from "../src/narrow";
+import { baseId, emptyNote, narrowedId, narrowedLabel, passesFilter, rowOpen, searchScore, shortLabel, words } from "../src/narrow";
+
+test("the header has a short word, the line above the rows the whole state", () => {
+  assert.equal(shortLabel("", ""), "");
+  assert.equal(shortLabel("pier", ""), "filtered");
+  assert.equal(shortLabel("", "food"), "searched");
+  assert.equal(shortLabel("pier", "food"), "searched, filtered");
+});
 
 test("a narrowed row carries an id of its own, and the usual one comes back from it", () => {
   // VS Code keeps its own open state for an id it shows, so a narrowed row must be a new row to it.

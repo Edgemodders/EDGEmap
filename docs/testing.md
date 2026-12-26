@@ -402,6 +402,17 @@ Checked without the editor on 2026-12-22: a unit test (`test/links.test.ts`: the
 
 **Script run, night of 2026-12-24, by EDGEweb's session** (the packaged `edgemap-0.2.1.vsix` from bb63726 in an EDGEkit that has the header menu): **steps 1, 2, 3 and 3a as expected.** The book in the side bar's header opened EDGEmap's wiki front page, as did the palette command, and Open the Docs opened the docs site in an editor tab. **Step 4 as expected the same night**, in plain VS Code 1.151.1 from the source at 1fb25e2 through F5: no book in the header, no error notification, nothing about `viewContainer/title` in the renderer log; the Maps view kept its own Open the Docs, and the palette's Open the EDGEmap Wiki opened a tab of the editor's browser on the wiki's address (the page itself did not load there, as the test PC's firewall keeps that copy offline). **All 5 steps as expected by script: passed**, by the owner's gate of 2026-12-12. On the docs site the same run saw other tools' names, left from the scaffold: "REDSAVE / DOCS" in the header and footer, and "// EDGEWAVE DOCS" above each page's title. Fixed the same night in `docs/_layouts/default.html` and `docs/assets/css/hud.css`.
 
+### Add to Project leaves a folder it did not make alone (EDGEmap 0.2.1, on main)
+
+The owner's rule for every EDGE tool (2026-12-26, after a script emptied the game folder): a script never clears a folder it did not make. Add to Project starts a map's two folders afresh at each bake (`source\archive\mod\edgemap\<id>` and `source\raw\mod\edgemap\<id>`); it now clears one only when it is missing, empty, or holds nothing but files named after the map, with no folder inside (`src/bake/folders.ts`), and else stops before writing anything. The starter's folder is removed only while empty, and the Nexus zip script gathers its files in a folder it makes for itself. Checked without the editor on 2026-12-26: unit tests (`test/folders.test.ts`, 68 in all); the Nexus zip built from a scratch copy of the VSIX. Not run in the editor: Add to Project needs REDbridge and a whole game folder, which waits on the folder's repair.
+
+Before: a map added to a project once (its folders exist), REDbridge, the game folder whole again.
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | Put a file of your own, `notes.txt`, in `source\archive\mod\edgemap\<id>`, then **Add to Project** | It stops with a message naming that folder and `notes.txt`, and says nothing was changed. The folder still holds every file it had |
+| 2 | Move `notes.txt` out, then **Add to Project** | The bake runs as before |
+
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 
 **Dropped by the owner on 2026-12-12**, in favour of the Hong Kong mod's own test. Kept here for a later run on a plain test project.

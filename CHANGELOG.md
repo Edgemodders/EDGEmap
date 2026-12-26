@@ -19,6 +19,7 @@ How to keep it (the Edgemodders convention):
 
 **Changed**
 
+- **Add to Project** clears a map's own folders in the project only when they hold nothing but files it wrote for that map. A folder with anything else in it is left as it is, with a message naming what is in the way.
 - The editor's and Properties' buttons answer as in the other EDGE tools: yellow when pointed at, a short flash on each click, a cyan ring for the keyboard, and **Add to Project** as the filled main button.
 
 **Fixed**

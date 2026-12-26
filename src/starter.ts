@@ -126,7 +126,8 @@ export async function openStarter(openMap: (uri: vscode.Uri) => Thenable<unknown
         const unpacked = path.join(work, "unpacked");
         extractZip(fs.readFileSync(zip), unpacked);
         if (!mapFileIn(unpacked)) throw new Error("the download holds no map file (*.edgemap.json)");
-        fs.rmSync(target, { recursive: true, force: true });
+        // Never over a folder that holds files, also one filled while the download ran: rmdir takes only an empty one.
+        if (fs.existsSync(target)) fs.rmdirSync(target);
         fs.renameSync(unpacked, target);
       });
     } catch (e) {

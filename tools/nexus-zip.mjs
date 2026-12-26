@@ -3,6 +3,7 @@
 // Release workflow's Package step), which uploads it to Nexus with Update Nexus Mods ticked.
 //   node tools/nexus-zip.mjs
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -10,13 +11,14 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { name, version } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const vsix = [path.join(root, "dist", `${name}-${version}.vsix`), path.join(root, `${name}-${version}.vsix`)].find((p) => fs.existsSync(p));
-const stage = path.join(root, "dist", "nexus");
 const zip = path.join(root, "dist", `EDGEmap-${version}-nexus.zip`);
 
 if (!vsix) throw new Error(`${name}-${version}.vsix is missing: package the extension first (npm run package)`);
-fs.rmSync(stage, { recursive: true, force: true });
+// The files are gathered in a folder this run makes for itself, the only folder it clears (the owner's rule: a
+// script never clears a folder it did not make).
+const stage = fs.mkdtempSync(path.join(os.tmpdir(), "edgemap-nexus-"));
+fs.mkdirSync(path.dirname(zip), { recursive: true });
 fs.rmSync(zip, { force: true });
-fs.mkdirSync(stage, { recursive: true });
 
 fs.copyFileSync(vsix, path.join(stage, path.basename(vsix)));
 fs.copyFileSync(path.join(root, "LICENSE"), path.join(stage, "LICENSE.txt"));
