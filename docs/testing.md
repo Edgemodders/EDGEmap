@@ -404,14 +404,18 @@ Checked without the editor on 2026-12-22: a unit test (`test/links.test.ts`: the
 
 ### Add to Project leaves a folder it did not make alone (EDGEmap 0.2.1, on main)
 
-The owner's rule for every EDGE tool (2026-12-26, after a script emptied the game folder): a script never clears a folder it did not make. Add to Project starts a map's two folders afresh at each bake (`source\archive\mod\edgemap\<id>` and `source\raw\mod\edgemap\<id>`); it now clears one only when it is missing, empty, or holds nothing but files named after the map, with no folder inside (`src/bake/folders.ts`), and else stops before writing anything. The starter's folder is removed only while empty, and the Nexus zip script gathers its files in a folder it makes for itself. Checked without the editor on 2026-12-26: unit tests (`test/folders.test.ts`, 68 in all); the Nexus zip built from a scratch copy of the VSIX. Not run in the editor: Add to Project needs REDbridge and a whole game folder, which waits on the folder's repair.
+The owner's rule for every EDGE tool (2026-12-26, after a script emptied the game folder): a script never clears a folder it did not make. Add to Project starts a map's two folders afresh at each bake (`source\archive\mod\edgemap\<id>` and `source\raw\mod\edgemap\<id>`); it now clears one only when it is missing, empty, or holds nothing but files named after the map, with no folder inside (`src/bake/folders.ts`), and else stops before changing anything. The starter's folder is removed only while empty, and the Nexus zip script gathers its files in a folder it makes for itself. Checked without the editor on 2026-12-26: unit tests (`test/folders.test.ts`, 68 in all); the Nexus zip built from a scratch copy of the VSIX. Not run yet. A script can run it with the command-line bake (`src/bake/cli.ts`), the same bake as **Add to Project**: it reads the game's own files through REDbridge and writes only into the project and the system's temp folder. The game folder is only read; a scratch project is the target.
 
-Before: a map added to a project once (its folders exist), REDbridge, the game folder whole again.
+Before: the EDGEmap repo at a2f5493 or later, with `node esbuild.mjs --tests` run (it writes `dist-test\bake-cli.cjs`); REDbridge (found as REDcode, EDGEdeck or REDnode fetched it, or `--bridge`); a scratch folder holding the Hong Kong starter (its v0.0.1 release zip unpacked), and an empty scratch folder `project` beside it. Below, `bake` is `node dist-test\bake-cli.cjs <scratch>\HongKong\hongkong.edgemap.json <scratch>\project --game "E:\SteamLibrary\steamapps\common\Cyberpunk 2077"`.
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | Put a file of your own, `notes.txt`, in `source\archive\mod\edgemap\<id>`, then **Add to Project** | It stops with a message naming that folder and `notes.txt`, and says nothing was changed. The folder still holds every file it had |
-| 2 | Move `notes.txt` out, then **Add to Project** | The bake runs as before |
+| 1 | `bake` | It ends with `done in ...`, exit code 0. `project\source\archive\mod\edgemap\hongkong` holds only `hongkong_...` files (meshes, the entity, the screen, the atlas and its texture), and `project\source\raw\mod\edgemap\hongkong` only `hongkong_...` GLBs and the icon sheet |
+| 2 | Put a file `notes.txt` in `project\source\archive\mod\edgemap\hongkong`, list the folder (names and times), then `bake` | It prints `failed: ...` naming that folder and `notes.txt`, saying it changed nothing; exit code 1. The folder's list is the same as before, `notes.txt` included |
+| 3 | Move `notes.txt` out. Make a folder `old` in `project\source\raw\mod\edgemap\hongkong`, then `bake` | Refused the same way, naming `old\`; that folder and its GLBs are as they were |
+| 4 | Remove `old`, then `bake` | It runs as in step 1, exit code 0 |
+
+In the editor, **Add to Project** shows the same words in its error message.
 
 ### The baked map in the game (E3, EDGEmap 0.2.0)
 
