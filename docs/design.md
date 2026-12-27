@@ -190,6 +190,40 @@ The repo holds no game file. The game's own entity, screen, menu list and atlas 
 | Meshes made by EDGEmap's own GLB writer (their boxes match the Hong Kong meshes proven in game; their shading is unseen) | Parts look wrong or do not draw |
 | The icon sheet drawn by the editor's page (the import and the atlas were run with a ready sheet) | Icons are missing or misplaced |
 
+## Terrain (the owner, 2026-12-26)
+
+The owner: "One of the features we need to add to EDGEmap, probably as a command, is a terrain/ground editor. This would be something done separately by itself and then adding to a location map as a layer underneath all the roads and buildings and baked into one."
+
+### Decisions
+
+| Question | The owner's answer (2026-12-26) |
+|---|---|
+| How terrain is made | Both: shaped with brushes in the editor, and imported from a heightmap picture or real elevation data (SRTM, as Hong Kong's came from). Import first |
+| Where it lives | A terrain file of its own, which a location map names as its bottom layer, "or swapped out for something else" |
+| How fine the grid is | Not known yet: the owner builds a detailed part of Hong Kong first and may want finer later. So each terrain file holds its own grid spacing and covers only the area chosen; a new one starts at 4 m |
+| Terrain or roads first | "Both together, in any order that makes better sense, otherwise roads first." Roads sit on terrain, and the roads are the interesting walkable part |
+| REDbridge | Ask for its terrain work (step 11 of its review of NCWE, planned there on 2026-12-24) now |
+
+### Phases
+
+| Phase | Delivers | Needs |
+|---|---|---|
+| **T1 Terrain editor** | **New Terrain...** and its own editor tab over a terrain file: a grid of heights over a chosen area at a chosen spacing, imported from a heightmap or SRTM data, shaped with brushes (raise, lower, smooth, flatten), with a water level. Undo and save are VS Code's | Nothing outside EDGEmap |
+| **T2 A map's bottom layer** | A location map names a terrain file; the editor draws it under the models, roads and buildings, and Add to Project bakes it into the map screen as the terrain mesh, in place of a terrain GLB | Nothing outside EDGEmap |
+| **R Roads on the terrain** | Roads drawn on the map as lines with a road template from the game's own, as the Roads section above has it; to be planned with the owner | REDbridge's `road` kind in `sector.build` (built 2026-12-22, not yet tried in the game) |
+| **T3 Walkable ground** | Add to Project also bakes the terrain into the place V walks: ground meshes V can stand on, in place of the stepped ground Hong Kong's mod spawns today | REDbridge's terrain work, as `request` issue [REDbridge #34](https://github.com/Edgemodders/REDbridge/issues/34) |
+| Later | Roads flattening the terrain along their way; painted ground (grass, rock, dirt) | REDbridge's roads, junctions and terrain |
+
+T1 comes first, as it needs nothing from another repo, then R and T2 side by side.
+
+### The terrain file
+
+`<name>.edgeterrain.json` holds the terrain's name, the world place of its south-west corner, the grid's spacing in metres and its size in cells, the height range in metres, and the water level. The heights are in a 16-bit greyscale PNG beside it (`<name>.heights.png`), which any image tool can read and which a heightmap import fills: a terrain the size of the game's whole map at 4 m is about 9 million heights, too many for a text document. Never inside the map file.
+
+### With EDGEworld
+
+EDGEworld's agreed boundary (its `docs/design.md`, "The boundary with EDGEmap"): EDGEmap makes its ground with its own tools, and "once EDGEworld can lay a road or a ground piece, EDGEmap's walkable city should use the same road and ground kinds, not a second set". So T1 and T2 are EDGEmap's own, and T3 bakes through the same ground kind EDGEworld's W4 uses: REDbridge #34 asks for one kind for both. What Hong Kong's walkable ground proved (REDnode's `docs/maps.md`, the HongKong repo) is the starting knowledge.
+
 ## Next
 
 1. The owner's hand tests: the editor (E1, E2), then Add to Project in the editor and the baked map in the game (docs/testing.md).

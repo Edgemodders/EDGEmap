@@ -13,15 +13,19 @@ EDGEmap is one product in two halves: a **VS Code extension** for laying out a m
 
 ## Roadmap status
 
-As of 2026-12-04. Each phase ends with a hand test by the owner.
+As of 2026-12-26. Each phase ends with a hand test by the owner.
 
 | Phase | Status |
 |---|---|
 | M0 Repo | Done 2026-12-02: the scaffold, the workflows, the brand, the folders for the framework and the app packs, and the direction in the design |
-| E1 Editor | Built 2026-12-04 in EDGEmap 0.1.0, hand test not run: the map editor on an empty plane, GLB models in the game map's look, markers with a filter, the side bar's views and Properties |
-| E2 Districts and gangs | Built 2026-12-04 in EDGEmap 0.1.0, hand test not run: outlines drawn from above, names, colours, icons, and the gangs of each district |
-| E3 Add to Project | Built 2026-12-04 in EDGEmap 0.2.0, hand tests not run: one button bakes the map into a WolvenKit project (meshes with the game's map materials, the map screen, markers, districts and gangs, the menu entry). Run by script inside VS Code on the Hong Kong models (9 of 9 steps). The baked test map is deployed to the development game since 2026-12-05, not run there yet |
+| E1 Editor | Released in 0.2.0 (2026-12-13), hand test passed: the map editor on an empty plane, GLB models in the game map's look, markers with a filter, the side bar's views and Properties |
+| E2 Districts and gangs | Released in 0.2.0, hand test passed: outlines drawn from above, names, colours, icons, and the gangs of each district |
+| E3 Add to Project | Released in 0.2.0, hand tests passed: one button bakes the map into a WolvenKit project (meshes with the game's map materials, the map screen, markers, districts and gangs, the menu entry). Seen in the game through the Hong Kong mod |
 | E4 Maps list | The script half built with E3: the hub's MAP cell becomes MAPS, with a button per installed map. Left: several map mods installed together |
+| T1 Terrain editor | Planned with the owner on 2026-12-26: a terrain file of its own, imported from a heightmap or SRTM data and shaped with brushes ([design](design.html), "Terrain") |
+| T2 A map's bottom layer | Planned: the terrain under a map's models, roads and buildings, baked into the map screen |
+| R Roads on the terrain | To plan with the owner: roads drawn as lines with the game's road templates, through REDbridge's road kind |
+| T3 Walkable ground | Planned: the terrain baked into the place V walks; waits on REDbridge's terrain work ([#34](https://github.com/Edgemodders/REDbridge/issues/34)) |
 | The walkable city | Spikes in REDnode's repo: roads, a street-level ground, buildings |
 
 The spikes behind the design run in REDnode's repo for now: [docs/maps.md](https://github.com/Edgemodders/REDnode/blob/main/docs/maps.md).
