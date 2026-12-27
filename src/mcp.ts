@@ -1,19 +1,21 @@
 // "Connect an Assistant (MCP)...": EDGEmap's MCP server (packages/edgemap-mcp, the same file npm has) ships inside
-// the extension. On start the extension copies it to a fixed path in EDGEmap's own folder, so a registration made
-// once survives updates and each update refreshes the file. It also registers the server with VS Code's own MCP
-// support where the editor has it (1.101 and later). The server needs no keys; it works in the client's first root,
-// the folder that holds the maps or the mod project. The command's list is EDGEfx's, the owner's pattern for every
-// EDGE tool (yes of 2026-12-26): a Connect row for each assistant found (Claude Code, Codex), each through its own
-// command, with its state; a copy row for each; then a JSON entry and the server file. When the EDGE plugin already
-// carries the server, it says so and adds nothing; connected twice, it offers the remove lines to copy, never
-// removing by itself. The logic is in src/connect.ts (no VS Code), copied from EDGEfx's.
+// the extension. On start an installed EDGEmap copies it to a fixed path in EDGEmap's own folder, so a registration
+// made once survives updates and each update refreshes the file; an F5 window copies it only for a pick in Connect an
+// Assistant, so work in progress never runs in the modder's assistant. It also registers the server with VS Code's
+// own MCP support where the editor has it (1.101 and later). The server needs no keys; it works in the client's
+// first root, the folder that holds the maps or the mod project. The command's list is EDGEfx's, the owner's pattern
+// for every EDGE tool (yes of 2026-12-26 and 27): a Connect row for each assistant found, Claude Code and Codex
+// through their own commands, Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode by an entry in their own
+// settings file after a backup; a copy row for each; then a JSON entry and the server file. When the EDGE plugin
+// already carries the server, it says so and adds nothing; connected twice, it offers the remove lines to copy,
+// never removing by itself. The logic is in src/connect.ts (no VS Code), copied from EDGEfx's.
 
 import * as vscode from "vscode";
 import { exec, execFile } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { type Assistant, type Run, SERVER, addLine, connect, findAssistants, stateOf } from "./connect";
+import { type Assistant, type Run, SERVER, addLine, connect, findAssistants, stateOf, titled, withCommands } from "./connect";
 
 type Log = (line: string) => void;
 
@@ -78,17 +80,18 @@ function runner(): Promise<{ command: string; env: Record<string, string> }> {
 /** "Connect an Assistant (MCP)...". */
 export async function connectAssistant(context: vscode.ExtensionContext, out: vscode.OutputChannel): Promise<void> {
   const log: Log = (line) => out.appendLine(line);
-  installServer(context.extensionPath, log);
-  const file = serverFile();
-  if (!fs.existsSync(file)) {
-    void vscode.window.showErrorMessage("EDGEmap: the MCP server file is missing. Reinstall EDGEmap, then try again. The EDGEmap output says why.");
+  if (!fs.existsSync(path.join(context.extensionPath, "packages", "edgemap-mcp", "dist", "server.cjs"))) {
+    void vscode.window.showErrorMessage("EDGEmap: the MCP server file is missing. Reinstall EDGEmap, then try again.");
     return;
   }
+  const file = serverFile();
   // A scratch home for tests (EDGEfx's EDGEFX_CONNECT_HOME): never the owner's real settings.
   const home = process.env.EDGEMAP_CONNECT_HOME || os.homedir();
   const folder = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-  const shell: Run = (line, cwd) =>
+  const plain: Run = (line, cwd) =>
     new Promise((resolve) => exec(line, { windowsHide: true, timeout: 60000, ...(cwd ? { cwd } : {}) }, (err, stdout, stderr) => resolve({ ok: !err, out: `${stdout}${stderr}`.trim() })));
+  // claude and codex are also found in their installers' folders when they are not on the PATH, and run by full path.
+  const shell = await withCommands(home, plain);
   const [run, found] = await Promise.all([runner(), findAssistants(home, shell, folder)]);
   const editorsNode = run.command === process.execPath;
   // What the editor's own registration gives, said only where it is true: VS Code's own chat reads it, and only with
@@ -106,16 +109,27 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
         ? "Every tool runs twice. Pick it for the line that removes EDGEmap's own entry, leaving the plugin's."
         : a.connected.plugin
         ? `Nothing to do: the plugin brings EDGEmap's tools to ${a.name}. A second registration would run every tool twice.`
+        : a.config
+        ? `Writes EDGEmap's entry into ${a.config}, after keeping a copy of the file beside it. Every other entry stays.`
         : `Registers EDGEmap for every ${a.name} session, replacing an older registration. Then start a new ${a.name} session in the folder that holds your maps or your mod project.`,
       act: "connect", who: a,
     })),
-    ...found.filter((a) => !a.connected.plugin).map((a): Row => ({ label: `$(terminal) Copy the ${a.name} command`, description: "to run it yourself", detail: "The same registration, as one line to paste in a terminal.", act: "copy", who: a })),
+    ...found.filter((a) => !a.connected.plugin).map((a): Row => a.config
+      ? { label: `$(json) Copy the ${a.name} entry`, description: "to add it yourself", detail: `The same entry, to paste into ${path.basename(a.config)}.`, act: "copy", who: a }
+      : { label: `$(terminal) Copy the ${a.name} command`, description: "to run it yourself", detail: "The same registration, as one line to paste in a terminal.", act: "copy", who: a }),
     { label: "$(json) Copy a JSON entry", description: "for other MCP clients", detail: "The server entry for a client's MCP settings file.", act: "json" },
     // EDGEmap's own addition to the pattern: the same server is on npm.
     { label: "$(file) Reveal the server file", description: file, detail: "Any MCP client can run it with Node 20 or later. npm has the same server: npx -y @edgemodders/edgemap-mcp", act: "reveal" },
   ];
   const picked = await vscode.window.showQuickPick(rows, { title: "EDGEmap: Connect an Assistant (MCP)", placeHolder: inEditor });
   if (!picked) return;
+  // Put in place only now, for the pick that uses it: an F5 window opening the list does not change the server the
+  // modder's assistants run (EDGEfab's b90ce1d).
+  installServer(context.extensionPath, log);
+  if (!fs.existsSync(file)) {
+    void vscode.window.showErrorMessage(`EDGEmap: the MCP server could not be put at ${file}. The EDGEmap output says why.`);
+    return;
+  }
   const node = editorsNode ? " It runs with VS Code's own Node, since Node 20 or later isn't on the PATH: connect again if VS Code moves." : "";
 
   if (picked.act === "reveal") {
@@ -131,12 +145,12 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
   const line = addLine(a.id, run, file);
   if (picked.act === "copy") {
     await vscode.env.clipboard.writeText(line);
-    void vscode.window.showInformationMessage(`Copied. Paste it in a terminal, then start a new ${a.name} session.${node}`);
+    void vscode.window.showInformationMessage(a.config ? `Copied. Add it to ${a.config}, then start ${a.name} again.${node}` : `Copied. Paste it in a terminal, then start a new ${a.name} session.${node}`);
     log(`MCP: ${line}`);
     return;
   }
 
-  log(`MCP: ${line}`);
+  log(a.config ? `MCP: EDGEmap's entry for ${a.config}` : `MCP: ${line}`);
   const result = await connect(a, shell, run, file, folder);
   if (result.removed.length) log(`MCP: removed EDGEmap's earlier registration with ${a.name} (${result.removed.join(", ")})`);
   log(`MCP: ${result.said}`);
@@ -150,10 +164,11 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
       return;
     }
     // Connected twice: the modder's own entry is theirs to remove, so the lines are only copied.
-    if ((await vscode.window.showWarningMessage(`EDGEmap: ${result.said}`, "Copy the Remove Command")) === "Copy the Remove Command") await vscode.env.clipboard.writeText(result.copy);
+    if ((await vscode.window.showWarningMessage(titled(result.said), "Copy the Remove Command")) === "Copy the Remove Command") await vscode.env.clipboard.writeText(result.copy);
     return;
   }
-  const choice = await vscode.window.showWarningMessage(`EDGEmap: ${result.said}`, "Copy the Command", "Show Log");
-  if (choice === "Copy the Command") await vscode.env.clipboard.writeText(line);
+  const copyIt = a.config ? "Copy the Entry" : "Copy the Command";
+  const choice = await vscode.window.showWarningMessage(titled(result.said), copyIt, "Show Log");
+  if (choice === copyIt) await vscode.env.clipboard.writeText(result.copy ?? line);
   if (choice === "Show Log") out.show();
 }

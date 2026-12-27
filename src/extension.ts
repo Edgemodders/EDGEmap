@@ -115,7 +115,9 @@ export function activate(context: vscode.ExtensionContext): void {
 
   // EDGEmap's MCP server for assistants (src/mcp.ts): copied to its fixed path, offered to the editor's own agents.
   const mcpLog = (line: string) => baker.output.appendLine(line);
-  installServer(context.extensionPath, mcpLog);
+  // Refreshed by an installed EDGEmap at each start, never by an F5 window, whose work in progress would then run in
+  // the modder's assistants (EDGEfx's pattern, from EDGEfab's b90ce1d); Connect an Assistant puts it in place for a pick.
+  if (context.extensionMode !== vscode.ExtensionMode.Development) installServer(context.extensionPath, mcpLog);
   context.subscriptions.push(...registerWithEditor(String(context.extension.packageJSON.version ?? ""), mcpLog));
   register("edgemap.connectAssistant", () => connectAssistant(context, baker.output));
   register("edgemap.addToProject", () => {
