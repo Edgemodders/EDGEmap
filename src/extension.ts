@@ -69,12 +69,12 @@ export function activate(context: vscode.ExtensionContext): void {
     register(`edgemap.${n.key}.filter`, () => n.ask("filter"));
     // The same box from the filled funnel the header shows while a filter is on (the EDGE norm of 2026-12-25).
     register(`edgemap.${n.key}.filterChange`, () => n.ask("filter"));
-    register(`edgemap.${n.key}.clearFilter`, () => n.setFilter(""));
+    register(`edgemap.${n.key}.clearFilter`, () => n.clear("filter"));
     if (search) {
       register(`edgemap.${n.key}.search`, () => n.ask("search"));
       // The same box from the filled magnifier the header shows while a search is on (the owner's word, 2026-12-28).
       register(`edgemap.${n.key}.searchChange`, () => n.ask("search"));
-      register(`edgemap.${n.key}.clearSearch`, () => n.setSearch(""));
+      register(`edgemap.${n.key}.clearSearch`, () => n.clear("search"));
     }
   }
 

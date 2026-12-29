@@ -123,14 +123,28 @@ export class Narrowing {
       kept = true;
       box.hide();
     });
+    // A Clear pressed while this box is open closes it and keeps the cleared state: without this, the box closing
+    // later put its old words back (seen by EDGEweb's run of 2026-12-28).
+    this.asking = { which, close: () => { kept = true; box.hide(); } };
     const closed = new Promise<void>((resolve) =>
       box.onDidHide(() => {
         if (!kept) set(before);
+        if (this.asking?.which === which) this.asking = undefined;
         box.dispose();
         resolve();
       }),
     );
     box.show();
     await closed;
+  }
+
+  /** The box open now, if any: what it narrows, and how a Clear closes it without putting its old words back. */
+  private asking: { which: "filter" | "search"; close: () => void } | undefined;
+
+  /** "Clear the Filter" or "Clear the Search": closes that box if it is open, then clears. */
+  clear(which: "filter" | "search"): void {
+    if (this.asking?.which === which) this.asking.close();
+    if (which === "filter") this.setFilter("");
+    else this.setSearch("");
   }
 }
