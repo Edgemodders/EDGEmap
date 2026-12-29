@@ -325,6 +325,7 @@ Built on the night of 2026-12-20, for the rules every EDGE tool took that night:
 | 17 | In Markers, search `tsim` and filter by `road`. Open the Command Palette and type `clear the` | Both **EDGEmap: Clear the Search** and **EDGEmap: Clear the Filter** are listed. Run Clear the Search: the search goes and the filter stays (`Showing: filter "road"`), and the header's one Clear reads **Clear the Filter** |
 | 18 | In each of the five views, look at the funnel; then filter by any word and look again; then **Clear the Filter** | The funnel is an outline with no filter on, filled while a filter is on (in the same place, tooltip **Filter...**, opening the same box with the words in it), and an outline again after the Clear |
 | 19 | In Markers, open **Fast travel** and filter by `pier`; fold Fast travel. Change the filter's words to `ferry` (the funnel, the same box). Then **Clear the Filter**. Then filter by `pier` again | With `ferry`, Fast travel stays folded. After the Clear it is still folded. The new filter `pier` finds Star Ferry Pier inside it and shows it open (the owner's rule of 2026-12-25: a row folded while filtering stays folded, even if the words change or the filter is cleared, until a new filter finds something inside it) |
+| 20 | In Markers, look at the magnifier; search `tsim` and look again; then **Clear the Search** | The magnifier is an outline with no search on, filled while a search is on (in the same place, tooltip **Search...**, the theme's colour and the size of the outline one, opening the same box with the words in it), and an outline again after the Clear (the owner's word of 2026-12-28; EDGEweb's icon font `media/edge-search-filled.ttf`, which the VSIX carries) |
 
 Checked without the editor on 2026-12-20: unit tests (`test/narrow.test.ts`: Filter needs every word in any order and matches what was typed; Search takes any word, part of one and a plural, past the name; the header and the empty view's words; `test/model.test.ts`: every tree view has Filter and its Clear, Markers alone has Search). Not run inside VS Code yet. The list in step 12 is EDGEfx's, the pattern every EDGE tool keeps (checked against its description on 2026-12-21).
 
@@ -424,6 +425,22 @@ The owner's yes of 2026-12-26 for every EDGE tool, with EDGEfx as the pattern (i
 | 6 | Restart that app as the message says, and ask it to describe the Hong Kong map | **Look:** does it answer from EDGEmap's tools? |
 
 **Script run, 2026-12-28, by EDGEweb's session** (the VSIX from 4214df6 in EDGEkit 1.143.4, `EDGEMAP_CONNECT_HOME` a scratch home with stand-ins: the EDGE plugin carrying `edgemap`, Codex and a Cursor folder): **steps 1 and 5 as expected.** 1: Connect Claude Code "connected by the EDGE plugin (plugin:edge:edgemap)", Connect Codex, Connect Cursor, a copy row each for Codex and Cursor, then Copy a JSON entry, and Reveal the server file last. 5: Cursor's entry added to the scratch `mcp.json` with its other entries kept, the backup byte for byte the file as it was, and the row then said connected. Not run by script: step 2 (the owner's yes to scripts picking Connect Claude Code names other tools only; its row read "Nothing to do: the plugin brings EDGEmap's tools to Claude Code. A second registration would run every tool twice."), step 3 (the real `codex` writes the owner's settings), and the looks, 4 and 6. Left for the owner: steps 2, 3, 4 and 6, with step 5 on a real app before step 6.
+
+### X1: an assistant works on a real map (the MCP server, EDGEmap 0.2.1, on main)
+
+Phase X1's open point: the MCP server (`packages/edgemap-mcp`, eight tools) ran as an MCP client by script on 2026-12-10, but no assistant has used it on a real map. An assistant session runs this test with EDGEmap's MCP server connected: EDGEweb's session can, since the EDGE plugin carries `edgemap`. The server from main is `packages/edgemap-mcp/dist/server.cjs` after `npm ci` and `npm run build` in a scratch clone (or the one an installed EDGEmap copies to `%LOCALAPPDATA%\EDGEmap\server\edgemap-mcp.cjs`); npm's 0.2.0 has the same eight tools. Written 2026-12-28 for EDGEweb's nightly ask (phases without steps).
+
+Before: a scratch folder holding the Hong Kong starter (its v0.0.1 release zip unpacked as `HongKong\`), an empty scratch folder `project` beside it, and the assistant's session started in the scratch folder, so the server works there. The game folder is only read (step 6).
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | Ask the assistant to find the maps here (`map_find`) | `HongKong\hongkong.edgemap.json`, named Hong Kong, with its counts of models, markers, districts and gangs |
+| 2 | Ask it to describe the map (`map_describe`) | Its models by kind, its markers with their kinds (the Star Ferry Pier among them), its five districts (Central, Tsim Sha Tsui, Mong Kok, Sham Shui Po, Kowloon Walled City) and its three gangs, each with the districts it is in |
+| 3 | Ask it to add a vendor marker named "Temple Street Night Market" between Tsim Sha Tsui and Mong Kok, with a one-line description (`map_edit`) | It answers with the change. The map file holds the new marker with that name, kind and description, every other part as it was, and it is still a map EDGEmap reads (the editor opens it) |
+| 4 | Ask it to draw an icon for Mong Kok as SVG and set it (`map_icon`) | It answers with the icon as a picture. `HongKong\icons\` holds the SVG, and Mong Kok's `icon` in the map file names it relative to the map |
+| 5 | Ask for the icon sheet (`map_icon_sheet`) | A picture of the sheet with each district's and gang's icon in its cell, Mong Kok's new one among them |
+| 6 | Ask it to bake the map into `project` (`map_bake`), the game folder given as the game | It reports the files written, as Add to Project does: the map's meshes, entity, screen, atlas and scripts under `project\source`. The game folder's entries are the same before and after |
+| 7 | Open `HongKong\hongkong.edgemap.json` in EDGEmap's editor | The new marker at its place with its name, and Mong Kok's label with the new icon |
 
 ### Add to Project leaves a folder it did not make alone (EDGEmap 0.2.1, on main)
 

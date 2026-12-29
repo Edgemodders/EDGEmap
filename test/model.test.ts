@@ -106,7 +106,7 @@ test("the manifest names every command the code registers, and the views it fill
   const source = fs.readFileSync(path.join(root, "src", "extension.ts"), "utf8");
   // Filter and its Clear on every tree view, Search on Markers only: registered in a loop, from the views' keys.
   const trees = pkg.contributes.views.edgemap.filter((v: { type?: string }) => v.type !== "webview").map((v: { id: string }) => v.id);
-  const narrowing = [...trees.flatMap((id: string) => [`${id}.filter`, `${id}.filterChange`, `${id}.clearFilter`]), "edgemap.markers.search", "edgemap.markers.clearSearch"];
+  const narrowing = [...trees.flatMap((id: string) => [`${id}.filter`, `${id}.filterChange`, `${id}.clearFilter`]), "edgemap.markers.search", "edgemap.markers.searchChange", "edgemap.markers.clearSearch"];
   const registered = [...[...source.matchAll(/register\("(edgemap\.[A-Za-z]+)"/g)].map((m) => m[1]), ...narrowing].sort();
   const declared = pkg.contributes.commands.map((c: { command: string }) => c.command).sort();
   assert.deepEqual(registered, declared);
@@ -120,6 +120,18 @@ test("the manifest names every command the code registers, and the views it fill
   const slot = (cmd: string) => title.find((m: { command: string }) => m.command === cmd);
   assert.equal(slot("edgemap.markers.clearSearch").group, slot("edgemap.markers.clearFilter").group);
   assert.match(slot("edgemap.markers.clearSearch").when, /!edgemap\.markers\.filtered/);
+  // The magnifier is filled while a search is on (the owner's word, 2026-12-28), from EDGEweb's icon font, which the
+  // VSIX must carry: two commands in one slot, one at a time.
+  const icon = pkg.contributes.icons["edgemap-search-filled"];
+  assert.equal(icon.default.fontPath, "./media/edge-search-filled.ttf");
+  assert.ok(fs.existsSync(path.join(root, "media", "edge-search-filled.ttf")), "the font is in the repo");
+  assert.match(fs.readFileSync(path.join(root, ".vscodeignore"), "utf8"), /^!media\/edge-search-filled\.ttf$/m, "and in the VSIX");
+  const cmd = (id: string) => pkg.contributes.commands.find((c: { command: string }) => c.command === id);
+  assert.equal(cmd("edgemap.markers.searchChange").icon, "$(edgemap-search-filled)");
+  assert.equal(cmd("edgemap.markers.searchChange").title, cmd("edgemap.markers.search").title);
+  assert.equal(slot("edgemap.markers.search").group, slot("edgemap.markers.searchChange").group);
+  assert.match(slot("edgemap.markers.search").when, /!edgemap\.markers\.searched/);
+  assert.match(slot("edgemap.markers.searchChange").when, /&& edgemap\.markers\.searched/);
   // The funnel is filled while a filter is on (the EDGE norm of 2026-12-25): two commands in one slot, one at a time.
   for (const id of trees) {
     const plain = pkg.contributes.commands.find((c: { command: string }) => c.command === `${id}.filter`);

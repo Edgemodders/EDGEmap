@@ -91,6 +91,15 @@
         }
       ]
     },
+    "icons": {
+      "edgemap-search-filled": {
+        "description": "A search is on",
+        "default": {
+          "fontPath": "./media/edge-search-filled.ttf",
+          "fontCharacter": "\\E001"
+        }
+      }
+    },
     "viewsWelcome": [
       {
         "view": "edgemap.maps",
@@ -277,6 +286,12 @@
         "icon": "$(search)"
       },
       {
+        "command": "edgemap.markers.searchChange",
+        "title": "Search...",
+        "category": "EDGEmap",
+        "icon": "$(edgemap-search-filled)"
+      },
+      {
         "command": "edgemap.markers.clearSearch",
         "title": "Clear the Search",
         "category": "EDGEmap",
@@ -453,6 +468,10 @@
           "when": "false"
         },
         {
+          "command": "edgemap.markers.searchChange",
+          "when": "false"
+        },
+        {
           "command": "edgemap.markers.clearSearch",
           "when": "edgemap.markers.searched"
         },
@@ -539,7 +558,12 @@
         },
         {
           "command": "edgemap.markers.search",
-          "when": "view == edgemap.markers",
+          "when": "view == edgemap.markers && !edgemap.markers.searched",
+          "group": "navigation@5"
+        },
+        {
+          "command": "edgemap.markers.searchChange",
+          "when": "view == edgemap.markers && edgemap.markers.searched",
           "group": "navigation@5"
         },
         {

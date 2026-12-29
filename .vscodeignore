@@ -16,6 +16,7 @@ dist/**/*.map
 dist/*.zip
 dist/nexus/**
 media/**
+!media/edge-search-filled.ttf
 packages/*/src/**
 packages/**/*.map
 node_modules/**
