@@ -25,7 +25,7 @@ As of 2026-12-26. Each phase ends with a hand test by the owner.
 | T1 Terrain editor | Planned with the owner on 2026-12-26: a terrain file of its own, imported from a heightmap or SRTM data and shaped with brushes ([design](design.html), "Terrain") |
 | T2 A map's bottom layer | Planned: the terrain under a map's models, roads and buildings, baked into the map screen |
 | R Roads on the terrain | To plan with the owner: roads drawn as lines with the game's road templates, through REDbridge's road kind |
-| T3 Walkable ground | Planned: the terrain baked into the place V walks; waits on REDbridge's terrain work ([#34](https://github.com/Edgemodders/REDbridge/issues/34)) |
+| T3 Walkable ground | Planned: the terrain baked into the place V walks; waits on REDbridge's terrain work ([#34](https://github.com/Edgemodders/REDbridge/issues/34): its collision step built on REDbridge's main on 2026-12-28, not released or tried in the game; the surface meshes next) |
 | The walkable city | Spikes in REDnode's repo: roads, a street-level ground, buildings |
 
 The spikes behind the design run in REDnode's repo for now: [docs/maps.md](https://github.com/Edgemodders/REDnode/blob/main/docs/maps.md).
