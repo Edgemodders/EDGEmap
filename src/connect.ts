@@ -1,6 +1,6 @@
 // Which assistants this PC has, and whether each already reaches EDGEmap's MCP server: for "Connect an Assistant
 // (MCP)...", one "Connect ..." row for each assistant found (the owner's yes, 2026-12-26, for every EDGE tool). Copied
-// from EDGEfx's src/connect.ts (e7bebd5), the pattern, with SERVER, the name and the next steps changed: keep the two
+// from EDGEfx's src/connect.ts (9e8ba46), the pattern, with SERVER, the name and the next steps changed: keep the two
 // alike. Claude Code and Codex through their own commands; Claude Desktop, Gemini CLI, Cursor, Windsurf and
 // OpenCode by an entry written into their own settings file, after a backup, every other entry kept (the owner's yes,
 // 2026-12-26). EDGEchat's point: when an installed, enabled Claude Code plugin already carries the server, a
@@ -29,9 +29,27 @@ export type Assistant = {
   config?: string;
 };
 
+/**
+ * Claude Desktop's folder: an installed package may keep it under its own LocalCache (REDcode's reading); used when
+ * that folder holds the file, else %APPDATA%\Claude (where it is on the owner's PC, though Claude Desktop is a
+ * package there too: EDGEweb looked, 2026-12-27).
+ */
+function desktopFolder(home: string): string {
+  const packages = path.join(home, 'AppData', 'Local', 'Packages');
+  try {
+    for (const p of fs.readdirSync(packages).filter((d) => /^Claude_/i.test(d))) {
+      const dir = path.join(packages, p, 'LocalCache', 'Roaming', 'Claude');
+      if (fs.existsSync(path.join(dir, 'claude_desktop_config.json'))) return dir;
+    }
+  } catch { /* no packages folder */ }
+  return path.join(home, 'AppData', 'Roaming', 'Claude');
+}
+
 /** The apps connected through their own settings file: where it is, its shape, and how the app takes a new entry. */
 const FILE_APPS: { id: FileId; name: string; folder: (home: string) => string; file: string; next: string }[] = [
-  { id: 'desktop', name: 'Claude Desktop', folder: (h) => path.join(h, 'AppData', 'Roaming', 'Claude'), file: 'claude_desktop_config.json', next: 'Quit Claude Desktop from its icon by the clock and start it again, then ask it to describe a map in your folder, such as the Hong Kong starter.' },
+  // Quit before the write, not after: Claude Desktop keeps its preferences in the same file and may write it back when
+  // it quits (not known either way).
+  { id: 'desktop', name: 'Claude Desktop', folder: desktopFolder, file: 'claude_desktop_config.json', next: 'Start Claude Desktop again (it should have been closed first, from its icon by the clock), then ask it to describe a map in your folder, such as the Hong Kong starter.' },
   { id: 'gemini', name: 'Gemini CLI', folder: (h) => path.join(h, '.gemini'), file: 'settings.json', next: 'Start a new Gemini CLI session and ask it to describe a map in your folder, such as the Hong Kong starter.' },
   { id: 'cursor', name: 'Cursor', folder: (h) => path.join(h, '.cursor'), file: 'mcp.json', next: "Cursor takes it at its next start, or in its settings' MCP list. Then ask its agent to describe a map in your folder, such as the Hong Kong starter." },
   { id: 'windsurf', name: 'Windsurf', folder: (h) => path.join(h, '.codeium', 'windsurf'), file: 'mcp_config.json', next: "Refresh the list in Windsurf's MCP settings, or start it again. Then ask it to describe a map in your folder, such as the Hong Kong starter." },
@@ -153,10 +171,13 @@ export function addLine(id: Assistant['id'], runner: { command: string; env: Rec
  */
 function writeEntry(a: Assistant, entry: Record<string, unknown>, copy: string, stamp: string): Outcome {
   const config = a.config!;
-  const temp = `${config}.edgemap-${process.pid}.tmp`;
+  let temp = `${config}.edgemap-${process.pid}.tmp`;
   let backup: string | undefined;
   try {
-    return writeEntryIn(a, entry, copy, stamp, temp, (b) => { backup = b; });
+    // A settings file that is a link (a dotfiles folder) is written where it points, so the link stays (REDcode's reading).
+    const real = fs.existsSync(config) ? fs.realpathSync(config) : config;
+    temp = `${real}.edgemap-${process.pid}.tmp`;
+    return writeEntryIn(a, entry, copy, stamp, real, temp, (b) => { backup = b; });
   } catch (e) {
     // Read-only, held by the app or a virus scanner (EPERM, EBUSY), or a folder in its place: the file stays as it was.
     fs.rmSync(temp, { force: true });
@@ -166,8 +187,8 @@ function writeEntry(a: Assistant, entry: Record<string, unknown>, copy: string, 
   }
 }
 
-function writeEntryIn(a: Assistant, entry: Record<string, unknown>, copy: string, stamp: string, temp: string, keptAt: (backup: string) => void): Outcome {
-  const config = a.config!;
+function writeEntryIn(a: Assistant, entry: Record<string, unknown>, copy: string, stamp: string, real: string, temp: string, keptAt: (backup: string) => void): Outcome {
+  const config = a.config!; // as the modder knows it; `real` is where it is written
   const app = fileApp(a.id)!;
   let json: Record<string, any> = {};
   if (fs.existsSync(config)) {
@@ -178,16 +199,20 @@ function writeEntryIn(a: Assistant, entry: Record<string, unknown>, copy: string
     }
   }
   const key = keyOf(a.id);
-  if (json[key] !== undefined && (typeof json[key] !== 'object' || Array.isArray(json[key]))) {
+  if (json[key] !== undefined && (json[key] === null || typeof json[key] !== 'object' || Array.isArray(json[key]))) { // null too (EDGEmat's 9ec1c08)
     return { ok: false, line: copy, removed: [], copy, said: `${config} has "${key}" in a shape EDGEmap does not know, so it was left as it is. Copy EDGEmap's entry and add it there yourself.` };
   }
   const had = !!json[key]?.[SERVER];
+  // An env the modder put into EDGEmap's entry by hand stays when connecting again; EDGEmap's own names win (EDGEfab's ea2165b).
+  const envKey = a.id === 'opencode' ? 'environment' : 'env';
+  const kept = json[key]?.[SERVER]?.[envKey];
+  if (kept && typeof kept === 'object' && !Array.isArray(kept) && Object.keys(kept).length) entry = { ...entry, [envKey]: { ...kept, ...((entry[envKey] as object | undefined) ?? {}) } };
   let backup: string | undefined;
-  if (fs.existsSync(config)) { backup = `${config}.${stamp}.edgemap-backup`; fs.copyFileSync(config, backup); keptAt(backup); }
+  if (fs.existsSync(real)) { backup = `${real}.${stamp}.edgemap-backup`; fs.copyFileSync(real, backup); keptAt(backup); }
   json[key] = { ...(json[key] ?? {}), [SERVER]: entry };
-  fs.mkdirSync(path.dirname(config), { recursive: true });
+  fs.mkdirSync(path.dirname(real), { recursive: true });
   fs.writeFileSync(temp, `${JSON.stringify(json, null, 2)}\n`);
-  fs.renameSync(temp, config);
+  fs.renameSync(temp, real);
   return {
     ok: true, line: copy, removed: had ? ['its earlier entry, replaced'] : [],
     said: `EDGEmap is connected to ${a.name}: its entry is in ${config}${backup ? `, and the file as it was is kept beside it (${path.basename(backup)})` : ''}. ${app.next}`,

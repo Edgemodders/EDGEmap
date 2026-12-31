@@ -13,7 +13,7 @@ import { MARKER_GROUPS, MARKER_TYPES, markerGroup } from "./markerTypes";
 import { Baker } from "./addToProject";
 import { ProjectView } from "./projectView";
 import { openStarter } from "./starter";
-import { connectAssistant, installServer, registerWithEditor } from "./mcp";
+import { bundledServer, connectAssistant, installServer, registerWithEditor } from "./mcp";
 
 /** The file a Project view row stands for. */
 function fileOf(arg: unknown): string | undefined {
@@ -119,8 +119,10 @@ export function activate(context: vscode.ExtensionContext): void {
   const mcpLog = (line: string) => baker.output.appendLine(line);
   // Refreshed by an installed EDGEmap at each start, never by an F5 window, whose work in progress would then run in
   // the modder's assistants (EDGEfx's pattern, from EDGEfab's b90ce1d); Connect an Assistant puts it in place for a pick.
-  if (context.extensionMode !== vscode.ExtensionMode.Development) installServer(context.extensionPath, mcpLog);
-  context.subscriptions.push(...registerWithEditor(String(context.extension.packageJSON.version ?? ""), mcpLog));
+  const dev = context.extensionMode === vscode.ExtensionMode.Development;
+  if (!dev) installServer(context.extensionPath, mcpLog);
+  // The F5 window's own chat runs the server as built, from the extension's folder (EDGEweb's run of 2026-12-30).
+  context.subscriptions.push(...registerWithEditor(String(context.extension.packageJSON.version ?? ""), mcpLog, dev ? bundledServer(context.extensionPath) : undefined));
   register("edgemap.connectAssistant", () => connectAssistant(context, baker.output));
   register("edgemap.addToProject", () => {
     const s = need();

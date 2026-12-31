@@ -51,14 +51,22 @@ const editorMcp = () => {
   return lm?.registerMcpServerDefinitionProvider && Def ? { lm, Def } : undefined;
 };
 
-/** Registers the server with the editor's own MCP support, when it has one. VS Code's binary runs it as Node. */
-export function registerWithEditor(version: string, log: Log): vscode.Disposable[] {
+/** The server inside the extension, as built. */
+export const bundledServer = (extensionPath: string): string => path.join(extensionPath, "packages", "edgemap-mcp", "dist", "server.cjs");
+
+/**
+ * Registers the server with the editor's own MCP support, when it has one. VS Code's binary runs it as Node. `file` is
+ * the fixed path by default; an F5 window gives the bundled one, since it leaves the fixed path alone and the server
+ * was missing there until a Connect row was picked (EDGEweb's run of 2026-12-30). That registration lives only in the
+ * F5 window, so the modder's other assistants still never run work in progress.
+ */
+export function registerWithEditor(version: string, log: Log, file: string = serverFile()): vscode.Disposable[] {
   const api = editorMcp();
   if (!api) return [];
   try {
     return [
       api.lm.registerMcpServerDefinitionProvider!("edgemap.mcp", {
-        provideMcpServerDefinitions: () => [new api.Def("EDGEmap", process.execPath, [serverFile()], { ELECTRON_RUN_AS_NODE: "1" }, version)],
+        provideMcpServerDefinitions: () => [new api.Def("EDGEmap", process.execPath, [file], { ELECTRON_RUN_AS_NODE: "1" }, version)],
       }),
     ];
   } catch (e) {
@@ -110,7 +118,9 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
         : a.connected.plugin
         ? `Nothing to do: the plugin brings EDGEmap's tools to ${a.name}. A second registration would run every tool twice.`
         : a.config
-        ? `Writes EDGEmap's entry into ${a.config}, after keeping a copy of the file beside it. Every other entry stays.`
+        // The short words first: a long path at the front cut off the part a careful modder reads (EDGEmat's 9ec1c08;
+        // EDGEfx's 416aac4, the pattern).
+        ? `${a.id === "desktop" ? "Close Claude Desktop first. " : ""}${fs.existsSync(a.config) ? "Adds EDGEmap to its settings file, after a copy. Nothing else changes." : `Makes ${path.basename(a.config)} with EDGEmap's entry in it.`} (${a.config})`
         : `Registers EDGEmap for every ${a.name} session, replacing an older registration. Then start a new ${a.name} session in the folder that holds your maps or your mod project.`,
       act: "connect", who: a,
     })),
