@@ -22,7 +22,7 @@ As of 2026-12-26. Each phase ends with a hand test by the owner.
 | E2 Districts and gangs | Released in 0.2.0, hand test passed: outlines drawn from above, names, colours, icons, and the gangs of each district |
 | E3 Add to Project | Released in 0.2.0, hand tests passed: one button bakes the map into a WolvenKit project (meshes with the game's map materials, the map screen, markers, districts and gangs, the menu entry). Seen in the game through the Hong Kong mod |
 | E4 Maps list | The script half built with E3: the hub's MAP cell becomes MAPS, with a button per installed map. Left: several map mods installed together |
-| T1 Terrain editor | Built 2026-12-30, hand test not run: **New Terrain...** and the terrain editor, a terrain file of its own, imported from a heightmap or SRTM data and shaped with brushes, with a water level ([design](design.html), "Terrain"; [tests](testing.html)) |
+| T1 Terrain editor | Done 2026-12-31, on main for 0.2.1 (built 2026-12-30, its test passed by script): **New Terrain...** and the terrain editor, a terrain file of its own, imported from a heightmap or SRTM data and shaped with brushes, with a water level ([design](design.html), "Terrain"; [tests](testing.html)) |
 | T2 A map's bottom layer | Planned: the terrain under a map's models, roads and buildings, baked into the map screen |
 | R Roads on the terrain | To plan with the owner: roads drawn as lines with the game's road templates, through REDbridge's road kind |
 | T3 Walkable ground | Planned: the terrain baked into the place V walks; waits on REDbridge's terrain work ([#34](https://github.com/Edgemodders/REDbridge/issues/34): its collision step built on REDbridge's main on 2026-12-28, not released or tried in the game; the surface meshes next) |

@@ -216,7 +216,7 @@ The owner: "One of the features we need to add to EDGEmap, probably as a command
 
 T1 comes first, as it needs nothing from another repo, then R and T2 side by side.
 
-**T1 is built (2026-12-30, hand test not run, docs/testing.md "The terrain editor"):** `src/terrainEditor.ts` holds the grid and makes every change an edit of VS Code's (a stroke is one undo step); its page, `src/webview/terrain.ts`, draws at most 1,024 samples across (`src/terrain/view.ts`), sends each brush dab and draws back what changed. Left drag paints; right drag turns the view, middle drag moves it. A save widens the file's height range when a height went past it, so the picture never clamps one. Not yet: a part of an SRTM tile chosen by latitude and longitude (a tile is stretched over the whole terrain), a vertical scale, and changing a terrain's area or spacing after it is made.
+**T1 is done (built 2026-12-30, mended at da3957e; its 12-step test passed by EDGEweb's runs on 2026-12-31, docs/testing.md "The terrain editor"):** `src/terrainEditor.ts` holds the grid and makes every change an edit of VS Code's (a stroke is one undo step); its page, `src/webview/terrain.ts`, draws at most 1,024 samples across (`src/terrain/view.ts`), sends each brush dab and draws back what changed. Left drag paints; right drag turns the view, middle drag moves it. A save widens the file's height range when a height went past it, so the picture never clamps one. Not yet: a part of an SRTM tile chosen by latitude and longitude (a tile is stretched over the whole terrain), a vertical scale, changing a terrain's area or spacing after it is made, and dabs spaced by distance so a fast drag paints evenly (EDGEweb's run: one dab a spot over 640 m in a second).
 
 ### The terrain file
 
