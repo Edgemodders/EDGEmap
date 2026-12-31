@@ -251,7 +251,9 @@ export async function newTerrainCommand(): Promise<void> {
     filters: { "EDGEmap terrain": ["edgeterrain.json"] },
   });
   if (!target) return;
-  const uri = /\.edgeterrain\.json$/i.test(target.fsPath) ? target : target.with({ path: target.path.replace(/(\.json)?$/i, ".edgeterrain.json") });
+  // One `.edgeterrain.json` at the end, whatever the dialog added: VS Code's own simple dialog doubles it (EDGEweb's
+  // run of 2026-12-31, with files.simpleDialog.enable on).
+  const uri = target.with({ path: target.path.replace(/(\.edgeterrain\.json|\.json)*$/i, "") + ".edgeterrain.json" });
   await writeTerrain(made.terrain, made.heights, uri);
   await vscode.commands.executeCommand("vscode.openWith", uri, TERRAIN_VIEW_TYPE);
 }

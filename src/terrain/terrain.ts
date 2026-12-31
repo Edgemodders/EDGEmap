@@ -57,7 +57,8 @@ export function newTerrain(name: string, origin: { x: number; y: number }, width
   const rows = Math.max(2, Math.round(depth / spacing) + 1);
   if (cols * rows > MAX_SAMPLES) throw new Error(`${cols} x ${rows} samples is more than ${MAX_SAMPLES}: use a wider spacing or a smaller area`);
   return {
-    terrain: { format: 1, name, origin, spacing, size: { cols, rows }, range: { min: -50, max: 450 }, water: 0, heights: heightsName(`${fileName}.edgeterrain.json`) },
+    terrain: { format: 1, name, origin, spacing, size: { cols, rows }, range: { min: -50, max: 450 }, water: null, heights: heightsName(`${fileName}.edgeterrain.json`) },
+    // No water at first: a flat new terrain at 0 m under water at 0 m showed only the two fighting (EDGEweb's run).
     heights: { cols, rows, data: new Float32Array(cols * rows) },
   };
 }

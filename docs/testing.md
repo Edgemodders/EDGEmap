@@ -488,18 +488,20 @@ Before: EDGEmap from main (F5, **Run EDGEmap**, or a VSIX of it), and an empty s
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | Maps view, **...**, **New Terrain...**: name `Hills`, size `2000 x 1500`, corner `-12600, -600`, spacing `4`; keep it in the scratch folder | `hills.edgeterrain.json` and `hills.heights.png` are written there, and a tab opens on a flat sandy plane under a water sheet at 0 m, seen from the south. The JSON names `hills.heights.png`, size 501 x 376, spacing 4 |
+| 1 | Maps view, **...**, **New Terrain...**: name `Hills`, size `2000 x 1500`, corner `-12600, -600`, spacing `4`; keep it in the scratch folder | `hills.edgeterrain.json` and `hills.heights.png` are written there (one `.edgeterrain.json`, with either save dialog), and a tab opens on a flat green plane with no water, **Water** unticked, seen from the south. The JSON names `hills.heights.png`, size 501 x 376, spacing 4, water null |
 | 2 | Move the pointer over the plane | A yellow ring of the brush's size follows it; bottom left reads `x ... y ... height ... m` in world metres (x from -12600 to -10600, y from -600 to 900) |
 | 3 | **Raise** (pressed by default), drag the left button across the middle for a second | A ridge rises under the ring as you drag; the tab shows unsaved changes |
 | 4 | Ctrl+Z, then Ctrl+Y | The whole ridge goes at once, then comes back |
 | 5 | **Smooth** over the ridge, **Lower** beside it, then **Flatten** starting on the ridge's top | Smooth rounds it, Lower digs a dip, Flatten brings what it passes to the height where the stroke began |
 | 6 | Move **Size** to 200 m and **Strength** to 100, then one short Raise drag | The ring is wider, and one drag lifts far more |
-| 7 | Untick **Water**; tick it again and type 20 in its box, press Enter; then Ctrl+Z | The sheet goes, then stands at 20 m with the ground below it sandy; the undo puts it back at 0 |
+| 7 | Tick **Water** (a sheet at 0 m), type 20 in its box and press Enter; then Ctrl+Z, twice | The sheet stands at 0 m, with ground at 0 m drawn plainly over it, no stripes, also when turned; then at 20 m, the ground below it sandy. The first undo puts it and the box back at 0, the second takes the water away and unticks the box |
 | 8 | Right drag, middle drag, the wheel, then **Fit** | Right drag turns the view, middle drag moves it, the wheel zooms; Fit shows the whole terrain again |
 | 9 | Ctrl+S, close the tab, open `hills.edgeterrain.json` again | It opens as saved. `hills.heights.png` opens in an image viewer as grey hills on black; if a height went above 450 m, the JSON's `range` is wider |
 | 10 | **Import...**, pick a grey PNG heightmap; answer `0, 300` | The picture's shape covers the whole terrain, white at 300 m; one Ctrl+Z puts the ground back |
 | 11 | Optional, with an SRTM tile (`.hgt`): **Import...**, pick it | The tile's heights in metres cover the whole terrain |
 | 12 | Change something, then **File: Revert File** | The terrain is as last saved |
+
+**Script run, 2026-12-31 00:12 to 00:17, by EDGEweb's session** (the VSIX from b982f6c in EDGEkit, md5 c6c98fe1dda833a51322933b8e48c712; pictures looked at): **steps 1 to 6 and 8 to 12 as expected; step 7 not.** 501 x 376; Flatten held 21.1 m; the 200 m brush at 100 gave 106 m; the range widened to 762 after a peak over 450 m; the picture import white near 300 m (294.8 m beside its tip); the `.hgt` heights matched the made-up tile; one undo restored; Revert went back to the save. Step 7: after Enter and Ctrl+Z the sheet went back to 0 but the box still said 20 (twice, also with 35): the page skipped the box while it had the focus. Also found: (a) a new terrain's ground and water both at 0 m fought, sandy stripes across the sheet that shimmered when turned; (b) with `files.simpleDialog.enable` on, the file was saved as `hills.edgeterrain.json.edgeterrain.json`; and at Strength 30 a one-second drag raised only 1.6 m. **Mended the same night:** the box always takes the level that comes back; a new terrain has no water, and the sheet is drawn a little behind ground at its own height; the name keeps one `.edgeterrain.json`; Raise and Lower lift 0.2 to 20 m a dab (6 m at 30, was 1.5). Steps 1 and 7 reworded to match; 1, 3, 6 and 7 to run again.
 
 
 **Dropped by the owner on 2026-12-12**, in favour of the Hong Kong mod's own test. Kept here for a later run on a plain test project.

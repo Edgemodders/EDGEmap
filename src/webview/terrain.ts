@@ -65,7 +65,8 @@ let terrain: TerrainFile | undefined;
 let step = 1;
 let drawnCols = 0, drawnRows = 0;
 let surface: THREE.Mesh | undefined;
-const water = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x1cb3bf, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
+// Pushed back a little in depth, so ground at the water's own height wins instead of the two flickering in stripes.
+const water = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x1cb3bf, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }));
 water.rotation.x = -Math.PI / 2;
 water.visible = false;
 scene.add(water);
@@ -170,7 +171,9 @@ function showWater(): void {
   water.position.set(w / 2, terrain.water ?? 0, d / 2);
   waterOn.checked = terrain.water !== null;
   waterIn.disabled = terrain.water === null;
-  if (terrain.water !== null && document.activeElement !== waterIn) waterIn.value = String(terrain.water);
+  // Always, even while the box has the focus: a level comes back here only after it was set, or by an undo or redo,
+  // and the box must then say what the sheet shows (EDGEweb's run of 2026-12-31, step 7).
+  if (terrain.water !== null) waterIn.value = String(terrain.water);
 }
 
 function fit(): void {
@@ -235,8 +238,9 @@ function dab(p: THREE.Vector3): void {
     type: "dab", kind,
     col: p.x / terrain.spacing, row: p.z / terrain.spacing,
     radius: Number(radiusIn.value) / terrain.spacing,
-    // Raise and lower: metres at the middle for one dab (0.05 to 5); smooth and flatten: how far toward their goal.
-    strength: kind === "raise" || kind === "lower" ? s / 20 : s / 100,
+    // Raise and lower: metres at the middle for one dab (0.2 to 20; at 30, 6 m, so a short drag shows on a 2 km
+    // terrain: EDGEweb's run found 1.5 m too little); smooth and flatten: how far toward their goal.
+    strength: kind === "raise" || kind === "lower" ? s / 5 : s / 100,
   });
   lastDab = performance.now();
 }
