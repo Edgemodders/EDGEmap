@@ -12,29 +12,8 @@ export const DEFAULT_SPACING = 4;
 /** The most samples one terrain may hold: a 4 m grid over the whole game map is about 9 million. */
 export const MAX_SAMPLES = 16_000_000;
 
-export interface TerrainFile {
-  format: 1;
-  name: string;
-  /** The world place of the grid's south-west corner, in metres. */
-  origin: { x: number; y: number };
-  /** Metres between two samples. */
-  spacing: number;
-  /** Samples across (west to east) and down (north to south). */
-  size: { cols: number; rows: number };
-  /** The heights in metres that 0 and 65535 in the PNG stand for. */
-  range: { min: number; max: number };
-  /** The water's height in metres, or null for none. */
-  water: number | null;
-  /** The heights picture, relative to this file. */
-  heights: string;
-}
-
-/** A terrain's heights in memory: cols x rows metres, row by row from the north edge. */
-export interface Heights {
-  cols: number;
-  rows: number;
-  data: Float32Array;
-}
+import type { Heights, Patch, TerrainFile } from "./types";
+export type { Heights, Patch, TerrainFile } from "./types";
 
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
@@ -184,15 +163,6 @@ export interface Brush {
   target?: number;
 }
 
-/** The part of the grid a change touched: what an undo puts back. */
-export interface Patch {
-  col: number;
-  row: number;
-  cols: number;
-  rows: number;
-  before: Float32Array;
-  after: Float32Array;
-}
 
 /** A soft edge: 1 at the middle, 0 at the radius. */
 const falloff = (d: number, radius: number) => {

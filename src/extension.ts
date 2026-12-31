@@ -5,6 +5,7 @@ import * as path from "node:path";
 import { DOCS_URL, WIKI_URL } from "./links";
 import { openPage } from "./browser";
 import { EDITOR_VIEW_TYPE, MapEditorProvider } from "./editor";
+import { TERRAIN_VIEW_TYPE, TerrainEditorProvider, newTerrainCommand } from "./terrainEditor";
 import { Hub, MapSession } from "./session";
 import { DistrictsView, GangsView, MapsView, MarkersView, Node } from "./views";
 import { PropertiesView } from "./properties";
@@ -365,7 +366,13 @@ export function activate(context: vscode.ExtensionContext): void {
       supportsMultipleEditorsPerDocument: false,
     }),
     vscode.window.registerWebviewViewProvider("edgemap.properties", new PropertiesView(hub)),
+    // The terrain editor (T1): its own tab over a `*.edgeterrain.json` file and the heights picture beside it.
+    vscode.window.registerCustomEditorProvider(TERRAIN_VIEW_TYPE, new TerrainEditorProvider(context), {
+      webviewOptions: { retainContextWhenHidden: true },
+      supportsMultipleEditorsPerDocument: false,
+    }),
   );
+  register("edgemap.newTerrain", () => newTerrainCommand());
   void vscode.commands.executeCommand("setContext", "edgemap.hasMap", false);
 }
 

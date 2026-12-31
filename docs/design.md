@@ -216,6 +216,8 @@ The owner: "One of the features we need to add to EDGEmap, probably as a command
 
 T1 comes first, as it needs nothing from another repo, then R and T2 side by side.
 
+**T1 is built (2026-12-30, hand test not run, docs/testing.md "The terrain editor"):** `src/terrainEditor.ts` holds the grid and makes every change an edit of VS Code's (a stroke is one undo step); its page, `src/webview/terrain.ts`, draws at most 1,024 samples across (`src/terrain/view.ts`), sends each brush dab and draws back what changed. Left drag paints; right drag turns the view, middle drag moves it. A save widens the file's height range when a height went past it, so the picture never clamps one. Not yet: a part of an SRTM tile chosen by latitude and longitude (a tile is stretched over the whole terrain), a vertical scale, and changing a terrain's area or spacing after it is made.
+
 ### The terrain file
 
 `<name>.edgeterrain.json` holds the terrain's name, the world place of its south-west corner, the grid's spacing in metres and its size in cells, the height range in metres, and the water level. The heights are in a 16-bit greyscale PNG beside it (`<name>.heights.png`), which any image tool can read and which a heightmap import fills: a terrain the size of the game's whole map at 4 m is about 9 million heights, too many for a text document. Never inside the map file.

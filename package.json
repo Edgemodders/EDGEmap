@@ -58,6 +58,16 @@
           }
         ],
         "priority": "default"
+      },
+      {
+        "viewType": "edgemap.terrain",
+        "displayName": "EDGEmap Terrain Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.edgeterrain.json"
+          }
+        ],
+        "priority": "default"
       }
     ],
     "views": {
@@ -231,6 +241,12 @@
         "title": "Open the Hong Kong Starter",
         "category": "EDGEmap",
         "icon": "$(cloud-download)"
+      },
+      {
+        "command": "edgemap.newTerrain",
+        "title": "New Terrain...",
+        "category": "EDGEmap",
+        "icon": "$(globe)"
       },
       {
         "command": "edgemap.openDocs",
@@ -640,6 +656,11 @@
           "command": "edgemap.openStarter",
           "when": "view == edgemap.maps",
           "group": "1_starter"
+        },
+        {
+          "command": "edgemap.newTerrain",
+          "when": "view == edgemap.maps",
+          "group": "2_terrain"
         },
         {
           "command": "edgemap.refreshProject",

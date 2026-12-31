@@ -40,6 +40,24 @@ html body, html body.vscode-light, html body.vscode-high-contrast-light { --edge
 .handle.drawn.first { background: #5ef6ff; width: 15px; height: 15px; margin: -8px 0 0 -8px; pointer-events: none !important; }
 `;
 
+/** The terrain editor's page: the map's dark look and toolbar, with its sliders and the pressed brush. */
+export const TERRAIN_CSS = `
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0608; font-family: var(--vscode-font-family); font-size: 12px; color: #e8d6d9; user-select: none; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; cursor: crosshair; }
+#toolbar { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; padding: 4px; background: rgba(11, 6, 8, 0.82); border: 1px solid rgba(242, 145, 156, 0.35); width: fit-content; }
+#toolbar .gap { width: 8px; }
+#toolbar label { display: inline-flex; align-items: center; gap: 4px; }
+#toolbar output { min-width: 3.5em; color: #f2919c; }
+#toolbar input[type=range] { width: 90px; }
+#toolbar input[type=number] { width: 64px; background: #1a0f12; color: #f5dfe2; border: 1px solid rgba(242, 145, 156, 0.35); }
+:where(#toolbar) button { background: transparent; color: #f5dfe2; border: 1px solid transparent; padding: 4px 9px; font: inherit; cursor: pointer; }
+:where(#toolbar) button.on { border-color: #fcee0a; color: #fcee0a; }
+html body, html body.vscode-light, html body.vscode-high-contrast-light { --edge-accent: #fcee0a; --edge-focus: #19f3ff; --vscode-editor-background: #0b0608; }
+#coords { position: absolute; left: 10px; bottom: 8px; padding: 2px 6px; background: rgba(11, 6, 8, 0.7); font-family: var(--vscode-editor-font-family, monospace); color: #f2919c; }
+#error { position: absolute; left: 10px; right: 10px; bottom: 34px; padding: 6px 10px; background: rgba(60, 8, 12, 0.94); border: 1px solid #ff6b6b; color: #ffd1d1; }
+[hidden] { display: none !important; }
+`;
+
 export const PROPS_CSS = `
 body { margin: 0; padding: 8px 12px 16px; font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); color: var(--vscode-foreground); }
 h2 { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin: 4px 0 10px; color: var(--vscode-descriptionForeground); }

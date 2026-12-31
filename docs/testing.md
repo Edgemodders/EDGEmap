@@ -478,7 +478,29 @@ In the editor, **Add to Project** shows the same words in its error message.
 
 **Script run, 2026-12-28, by EDGEweb's session** (bake-cli in a scratch clone at 4214df6, REDbridge 0.25.0, the Hong Kong starter): **all 4 steps as expected: passed**, by the owner's gate of 2026-12-12. 1: done in 49.3 s, exit 0, only `hongkong_` files and the icon sheet; 2: refused, naming the folder and `notes.txt`, saying it changed nothing, exit 1, the folder's list identical; 3: refused, naming `old\`, exit 1, the list identical; 4: done in 48.2 s, exit 0, the same files. The game folder was only read: all 11,157 of its entries identical before and after.
 
-### The baked map in the game (E3, EDGEmap 0.2.0)
+### The terrain editor (T1, EDGEmap 0.2.1, on main)
+
+Phase T1 (docs/design.md, "Terrain"): **New Terrain...** in the Maps view's **...** menu, and the terrain editor, a tab of its own over a `*.edgeterrain.json` file and the 16-bit `<name>.heights.png` beside it. Brushes (Raise, Lower, Smooth, Flatten) with a size in metres and a strength, a water level, and **Import...** of a grey heightmap picture or an SRTM tile (`.hgt`), each laid over the whole terrain. A stroke is one undo step; undo, redo, save, revert and hot exit are VS Code's. Built 2026-12-30: `src/terrainEditor.ts` (the editor and the command), `src/webview/terrain.ts` (the page), `src/terrain/view.ts` (the drawn grid; `test/terrainView.test.ts`), on the core of 18b1226. The page was looked at outside VS Code on 2026-12-30 (headless Edge, a harness standing in for VS Code): the surface, the water, the toolbar, and a changed part drawn back in its place. Not run in VS Code yet. No owner's settings, no game: a script can run it.
+
+Not yet: a part of an SRTM tile chosen by its latitude and longitude (a tile is stretched over the whole terrain), a vertical scale for low hills, changing a terrain's area or spacing after it is made.
+
+Before: EDGEmap from main (F5, **Run EDGEmap**, or a VSIX of it), and an empty scratch folder open in the window.
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | Maps view, **...**, **New Terrain...**: name `Hills`, size `2000 x 1500`, corner `-12600, -600`, spacing `4`; keep it in the scratch folder | `hills.edgeterrain.json` and `hills.heights.png` are written there, and a tab opens on a flat sandy plane under a water sheet at 0 m, seen from the south. The JSON names `hills.heights.png`, size 501 x 376, spacing 4 |
+| 2 | Move the pointer over the plane | A yellow ring of the brush's size follows it; bottom left reads `x ... y ... height ... m` in world metres (x from -12600 to -10600, y from -600 to 900) |
+| 3 | **Raise** (pressed by default), drag the left button across the middle for a second | A ridge rises under the ring as you drag; the tab shows unsaved changes |
+| 4 | Ctrl+Z, then Ctrl+Y | The whole ridge goes at once, then comes back |
+| 5 | **Smooth** over the ridge, **Lower** beside it, then **Flatten** starting on the ridge's top | Smooth rounds it, Lower digs a dip, Flatten brings what it passes to the height where the stroke began |
+| 6 | Move **Size** to 200 m and **Strength** to 100, then one short Raise drag | The ring is wider, and one drag lifts far more |
+| 7 | Untick **Water**; tick it again and type 20 in its box, press Enter; then Ctrl+Z | The sheet goes, then stands at 20 m with the ground below it sandy; the undo puts it back at 0 |
+| 8 | Right drag, middle drag, the wheel, then **Fit** | Right drag turns the view, middle drag moves it, the wheel zooms; Fit shows the whole terrain again |
+| 9 | Ctrl+S, close the tab, open `hills.edgeterrain.json` again | It opens as saved. `hills.heights.png` opens in an image viewer as grey hills on black; if a height went above 450 m, the JSON's `range` is wider |
+| 10 | **Import...**, pick a grey PNG heightmap; answer `0, 300` | The picture's shape covers the whole terrain, white at 300 m; one Ctrl+Z puts the ground back |
+| 11 | Optional, with an SRTM tile (`.hgt`): **Import...**, pick it | The tile's heights in metres cover the whole terrain |
+| 12 | Change something, then **File: Revert File** | The terrain is as last saved |
+
 
 **Dropped by the owner on 2026-12-12**, in favour of the Hong Kong mod's own test. Kept here for a later run on a plain test project.
 

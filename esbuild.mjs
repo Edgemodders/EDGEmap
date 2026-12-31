@@ -39,7 +39,7 @@ const pages = {
   platform: "browser",
   format: "iife",
   target: "es2022",
-  entryPoints: { map: "src/webview/map.ts", props: "src/webview/props.ts" },
+  entryPoints: { map: "src/webview/map.ts", props: "src/webview/props.ts", terrain: "src/webview/terrain.ts" },
   outdir: "dist/webview",
   // media/buttons.css (EDGEfx's, taken as it is) goes into each page's script as text.
   loader: { ...common.loader, ".css": "text" },
